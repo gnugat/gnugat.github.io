@@ -19,6 +19,45 @@ html, body {
     line-height: 1.2em;
 }
 
+.title-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 2rem;
+}
+
+.title-banner h1 {
+    margin-bottom: 0;
+}
+
+.avatar {
+    display: block;
+    flex-shrink: 0;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+}
+
+.avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .avatar {
+        transition: transform 0.3s ease;
+    }
+
+    .avatar:hover {
+        transform: scale(1.05) rotate(-3deg);
+    }
+}
+
 .sub-title {
     font-size: 60%;
     line-height: 1em;
