@@ -7,7 +7,7 @@ use:
 {% for post in data.posts %}
     <article>
         <h3>
-            <a href="{{ site.url }}{{ post.url }}">{{ post.title|capitalize }}</a>
+            <a href="{{ site.url }}{{ post.url }}">{{ post.title }}</a>
             <span class="sub-title">{{ post.date | date('d/m/Y') }}</span>
         </h3>
 
