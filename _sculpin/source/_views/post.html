@@ -100,7 +100,7 @@
 
 {% block article_footer %}
     {% if page.previous_post or page.next_post %}
-        <nav class="row">
+        <nav class="row post-nav">
             {% if page.previous_post %}
                 <a class="button six columns" href="{{ site.url }}{{ page.previous_post.url }}" title="{{ page.previous_post.title }}">Previous &lt; {{ page.previous_post.title }}</a>
             {% endif %}

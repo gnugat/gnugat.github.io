@@ -136,6 +136,25 @@ input[type="button"].button-reference:focus {
 .toc a {
   text-decoration: none; }
 
+/* Site navigation: the grid sets the widths, so no padding is needed to centre the labels */
+.site-nav .button {
+  padding: 0; }
+
+/* Previous / Next: article titles can be longer than the button, cut them with an ellipsis */
+.post-nav .button {
+  padding: 0 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis; }
+
+/* Stack the site navigation, until there's room for the labels side by side */
+@media (max-width: 799px) {
+  .site-nav .columns,
+  .post-nav .columns {
+    width: 100%;
+    float: none;
+    margin-left: 0; }
+}
+
 /* Stack the TOC above the article, until there's room for a sidebar */
 @media (max-width: 1299px) {
   .toc-row > .columns {
