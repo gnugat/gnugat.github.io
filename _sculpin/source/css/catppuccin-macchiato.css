@@ -209,9 +209,115 @@ code {
   color: var(--text);
 }
 
-pre > code {
+pre > code,
+pre code.hljs {
   background-color: var(--surface0);
   color: var(--text);
+}
+
+/* Syntax highlighting (highlight.js), Catppuccin Macchiato */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em;
+}
+
+code.hljs {
+  padding: 3px 5px;
+}
+
+.hljs-keyword,
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-name {
+  color: var(--mauve);
+}
+
+.hljs-built_in,
+.hljs-doctag,
+.hljs-deletion {
+  color: var(--red);
+}
+
+.hljs-type,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-selector-tag {
+  color: var(--yellow);
+}
+
+.hljs-literal,
+.hljs-number,
+.hljs-meta,
+.hljs-variable.constant_ {
+  color: var(--peach);
+}
+
+.hljs-string,
+.hljs-attribute,
+.hljs-quote,
+.hljs-code,
+.hljs-addition {
+  color: var(--green);
+}
+
+.hljs-regexp,
+.hljs-char.escape_ {
+  color: var(--pink);
+}
+
+.hljs-symbol,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: var(--flamingo);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-attr,
+.hljs-selector-id {
+  color: var(--blue);
+}
+
+.hljs-property,
+.hljs-tag,
+.hljs-bullet,
+.hljs-formula,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--teal);
+}
+
+.hljs-operator {
+  color: var(--sky);
+}
+
+.hljs-link {
+  color: var(--sapphire);
+}
+
+.hljs-punctuation,
+.hljs-subst {
+  color: var(--overlay2);
+}
+
+.hljs-params {
+  color: var(--text);
+}
+
+.hljs-comment {
+  color: var(--overlay0);
+  font-style: italic;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
 }
 
 /* Tables */
