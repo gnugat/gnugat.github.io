@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Test Driven Development
+description: "Test Driven Development explained step by step: writing the test first, then the code to make it pass, and refactoring in the end."
 tags:
     - tests series
 ---

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 3.2: Consuming, Guzzle"
+description: "Symfony / Web Services, part 3.2: implementing the RequestHandler with Guzzle, an event middleware and a JSON response listener."
 tags:
     - symfony
     - phpspec

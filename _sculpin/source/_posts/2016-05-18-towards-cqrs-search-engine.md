@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Towards CQRS, Search Engine
+description: "Towards CQRS: separating read logic with a search engine component, a Doctrine implementation and query building."
 tags:
     - cqrs
     - porpaginas

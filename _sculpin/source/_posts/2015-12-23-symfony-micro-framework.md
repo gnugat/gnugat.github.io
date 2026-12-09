@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Symfony Micro Framework
+description: "What makes a framework \"micro\"? Measuring the Symfony Standard Edition, the Empty Edition and the MicroFrameworkBundle."
 tags:
     - symfony
 ---

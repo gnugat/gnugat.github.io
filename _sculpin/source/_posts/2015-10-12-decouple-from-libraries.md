@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Decouple from Libraries
+description: "Decoupling a Fortune application from the libraries it uses to make remote calls, behind a Request Handler, with functional tests."
 tags:
     - decoupling
     - phpspec

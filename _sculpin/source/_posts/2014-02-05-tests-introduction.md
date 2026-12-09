@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Tests: Introduction"
+description: "What a test is, the different kinds of tests (manual, automated, unit, functional...), and how Dependency Injection helps to test code in isolation."
 tags:
     - tests series
 ---

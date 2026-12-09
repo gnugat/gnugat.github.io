@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Driving
+description: "Mars Rover: implementing the drive rover use case."
 tags:
     - mars rover series
     - TDD

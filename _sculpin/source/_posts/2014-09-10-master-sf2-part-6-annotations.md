@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Master Symfony2 - part 6: Annotations"
+description: "Master Symfony2, part 6: Doctrine Annotations, and using SensioFrameworkExtraBundle's @Route to keep the configuration next to the code."
 tags:
     - symfony
     - master symfony2 series

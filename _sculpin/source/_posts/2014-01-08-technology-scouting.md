@@ -1,6 +1,7 @@
 ---
 layout: post
 title:  Technology scouting
+description: "How I keep up with new tools and practices: collecting links from blogs, Twitter and GitHub, then finding the time to actually read them."
 tags:
     - introducing methodology
     - deprecated

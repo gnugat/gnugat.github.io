@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Symfony2 Console component, by example
+description: "Building CLI applications with the Symfony2 Console component: applications, commands, input, output and ConsoleLogger, with a standalone example."
 tags:
     - symfony
     - introducing library

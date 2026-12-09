@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Event Sourcing code
+description: "Mars Rover: writing the Event Sourcing code, with the Event and AnEventHappened classes."
 tags:
     - mars rover series
     - TDD

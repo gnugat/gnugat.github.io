@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Towards CQRS, Command Bus
+description: "Towards CQRS: separating write logic with a Command Bus, using it in the controller and refactoring the command handler."
 tags:
     - cqrs
     - command bus

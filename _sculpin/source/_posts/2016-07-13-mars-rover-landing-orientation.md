@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Landing orientation
+description: "Mars Rover: extracting the landing orientation into its own class, by looking at responsibilities."
 tags:
     - mars rover series
     - TDD

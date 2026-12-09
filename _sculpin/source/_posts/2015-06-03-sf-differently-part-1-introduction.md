@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony Differently - part 1: Introduction"
+description: "Symfony Differently, part 1: introducing the project, the team, the architecture and the task, for a series on building Symfony applications differently."
 tags:
     - symfony
     - symfony differently

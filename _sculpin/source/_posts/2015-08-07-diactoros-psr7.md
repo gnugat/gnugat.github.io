@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Diactoros (PSR-7)
+description: "Zend Diactoros, a lightweight library implementing the PSR-7 HTTP message interfaces: an example and tips."
 tags:
     - introducing library
     - diactoros

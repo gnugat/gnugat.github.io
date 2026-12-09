@@ -1,6 +1,7 @@
 ---
 layout: post
 title: My Symfony Dockerfile
+description: "The Dockerfile I use for Symfony applications, for a consistent development environment, with composer, PHP CS Fixer, PHPStan and PHPUnit."
 tags:
     - php
     - symfony

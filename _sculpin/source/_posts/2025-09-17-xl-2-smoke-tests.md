@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "eXtreme Legacy 2: Smoke Tests"
+description: "eXtreme Legacy, part 2: adding smoke tests to BisouLand, a 2005 LAMP spaghetti code base, with custom assertions and scenarios."
 tags:
     - phpunit
     - extreme-legacy

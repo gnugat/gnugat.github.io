@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Landing event
+description: "Mars Rover: completing the landing use case with LandRoverHandler, which records a landing event."
 tags:
     - mars rover series
     - TDD

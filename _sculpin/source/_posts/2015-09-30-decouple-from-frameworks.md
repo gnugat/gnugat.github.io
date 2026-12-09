@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Decouple from Frameworks
+description: "Frameworks solve infrastructure problems, not business ones: decoupling a Fortune application from its framework with listeners, a Command Bus and handlers."
 tags:
     - decoupling
     - symfony

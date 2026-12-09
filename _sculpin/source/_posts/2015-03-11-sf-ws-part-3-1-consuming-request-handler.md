@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 3.1: Consuming, RequestHandler"
+description: "Symfony / Web Services, part 3.1: consuming a web service, starting with a RequestHandler that makes remote calls and builds requests and responses."
 tags:
     - symfony
     - phpspec

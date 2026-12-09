@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Master Symfony2 - part 3: Services"
+description: "Master Symfony2, part 3: putting the logic in services, with an entity, a repository, a gateway and a factory."
 tags:
     - symfony
     - master symfony2 series

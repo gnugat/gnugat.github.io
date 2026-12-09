@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Tactician
+description: "Tactician, Ross Tuck's lightweight library for the Command Bus design pattern: a usage example and tips."
 tags:
     - introducing library
     - tactician

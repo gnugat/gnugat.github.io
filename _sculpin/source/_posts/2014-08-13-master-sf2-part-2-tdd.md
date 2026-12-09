@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Master Symfony2 - part 2: Test Driven Development"
+description: "Master Symfony2, part 2: implementing the first user story with Test Driven Development, from the test to the route and the controller."
 tags:
     - symfony
     - tdd

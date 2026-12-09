@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 2.3: Creation, refactoring"
+description: "Symfony / Web Services, part 2.3: refactoring the endpoint with a Command Bus (SimpleBus), input validation and a domain exception listener."
 tags:
     - symfony
     - phpspec

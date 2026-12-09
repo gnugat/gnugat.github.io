@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - CLI Example
+description: "The Ultimate Developer Guide to Symfony: building a CLI command, from the command and logic to the wiring."
 tags:
     - symfony
     - ultimate symfony series

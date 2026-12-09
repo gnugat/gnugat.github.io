@@ -19,6 +19,45 @@ html, body {
     line-height: 1.2em;
 }
 
+.title-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 2rem;
+}
+
+.title-banner h1 {
+    margin-bottom: 0;
+}
+
+.avatar {
+    display: block;
+    flex-shrink: 0;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+}
+
+.avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .avatar {
+        transition: transform 0.3s ease;
+    }
+
+    .avatar:hover {
+        transform: scale(1.05) rotate(-3deg);
+    }
+}
+
 .sub-title {
     font-size: 60%;
     line-height: 1em;
@@ -96,6 +135,25 @@ input[type="button"].button-reference:focus {
   margin-bottom: 0.25rem; }
 .toc a {
   text-decoration: none; }
+
+/* Site navigation: the grid sets the widths, so no padding is needed to centre the labels */
+.site-nav .button {
+  padding: 0; }
+
+/* Previous / Next: article titles can be longer than the button, cut them with an ellipsis */
+.post-nav .button {
+  padding: 0 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis; }
+
+/* Stack the site navigation, until there's room for the labels side by side */
+@media (max-width: 799px) {
+  .site-nav .columns,
+  .post-nav .columns {
+    width: 100%;
+    float: none;
+    margin-left: 0; }
+}
 
 /* Stack the TOC above the article, until there's room for a sidebar */
 @media (max-width: 1299px) {

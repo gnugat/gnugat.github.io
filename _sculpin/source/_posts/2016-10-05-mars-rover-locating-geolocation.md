@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Locating geolocation
+description: "Mars Rover: creating the geolocation package, shared by the navigation and location packages."
 tags:
     - mars rover series
     - mono repo

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Master Symfony2 - part 5: Events"
+description: "Master Symfony2, part 5: extending the framework with the EventDispatcher, to handle submitted JSON and manage errors in a listener."
 tags:
     - symfony
     - master symfony2 series

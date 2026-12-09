@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Behavior Driven Development: story BDD"
+description: "Story BDD means making the acceptance tests of user stories executable, to check that the application meets the business needs."
 tags:
     - tests series
 ---

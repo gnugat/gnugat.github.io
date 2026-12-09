@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Learn Symfony2 - part 1: Composer"
+description: "Learn Symfony2, part 1: getting Composer, creating the project, installing and updating Symfony2, and autoloading."
 tags:
     - symfony
     - Learn Symfony2 series

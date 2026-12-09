@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "eXtreme Legacy 8: From MySQL to PostgreSQL"
+description: "eXtreme Legacy, part 8: migrating BisouLand from MySQL to PostgreSQL: SQL syntax, booleans, timestamps, UUIDs, and a vanity benchmark."
 tags:
     - extreme-legacy
 ---

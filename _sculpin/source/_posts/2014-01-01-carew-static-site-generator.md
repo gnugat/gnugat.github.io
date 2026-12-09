@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Carew, the static site generator
+description: "How to build a static website with Carew: creating pages, blog posts and tags, customising the theme, and hosting it on GitHub."
 tags:
     - introducing tool
     - deprecated

@@ -22,22 +22,22 @@ My mantra:
 
 > 🔄 Test, Code, Refactor and Repeat!
 
-## 2004 - Origins 🐘
+## 2004 - Origins
 
 Everything started in 2004 when I decided to learn PHP / MySQL on my own,
 to build my personal website (and online games... [hum](https://github.com/pyricau/bisouland) 👀).
 
 I've always been hands on, even back then: I configured and assembled my PC,
-on which I tried various 🐧 GNU/Linux distributions
+on which I tried various GNU/Linux distributions
 -- Linux from Scratch, Gentoo, but ultimately settled with Ubuntu.
 
-That's when I started to develop a taste for the 💻 UNIX CLI, tinkering with bash,
+That's when I started to develop a taste for the UNIX CLI, tinkering with bash,
 and after that the terminal environment was always what's been suiting me the best.
 
 Last but not least, I also got myself into python Programming,
 with the great ambition of building desktop applications (ha!).
 
-## 2008 - University 🎓
+## 2008 - University
 
 In 2008 I started to study C and C++ at [EPITECH University](https://www.epitech.eu/),
 and I graduated with a Master Degree in Computer Science in 2013.
@@ -46,7 +46,7 @@ Those were formative years, but in the end PHP was what attracted me the most,
 so I had projects on the side to keep up to date, notably discovering the
 world of frameworks.
 
-## 2013 - SensioLabs 🎼
+## 2013 - SensioLabs
 
 One particular framework caught my eye: [Symfony](https://symfony.com/),
 as it allows the creation of decoupled code
@@ -81,7 +81,7 @@ About that last one, at the time I also read the book [Git Pro](https://git-scm.
 which truly was an eye opener for me.
 After that, I became comfortable with rebases and resolving conflicts.
 
-## 2014 - Constant.Co 🍲
+## 2014 - Constant.Co
 
 While I loved working with SensioLabs and gained valuable experience there,
 I discovered that consulting work didn't quite suit me.
@@ -128,7 +128,7 @@ This was a time where I continued attending PHP / Symfony meetups
 
 During my time there I got more familiar with Scrum / Kanban, PostgresSQL, Solr, AWS and vim.
 
-## 2024 - Telum Media 📰
+## 2024 - Telum Media
 
 New opportunities in 2024 brought me to Telum Media as a Backend PHP/Symfony Engineer.
 
@@ -139,7 +139,9 @@ My projects there were:
 
 During my time there I got more familiar with Shape Up, PhpStorm, Elasticsearch and Docker.
 
-## 2025 - Bumble 🐝
+Unfortunately I was made redundant for economic reasons just at the end of the year. 
+
+## 2025 - Bumble
 
 Destiny matched me with Bumble, the House of Love company, in 2025.
 
@@ -161,13 +163,18 @@ I got to experience Continuous Delivery at scale
 after identifying the areas that will be impacted by the feature during development,
 you introduce some structure protected via A/B testing checks, and release that
 as the first version.
+
 Then you can iteratively add functionality, shipping each small part at an almost daily rate.
 The deployment of each version is made gradually
 (eg to 5% of specific markets, then 50%, then 100%).
+
 And of course this was all possible thanks to a good test coverage,
 and effective monitoring.
 
 During my time there I got more familiar with CI/CD, A/B testing and Operational Monitoring.
+
+Unfortunately, I was yet again made redundant for economic reasons in the middle of the year,
+[as Bumble slashed 30% of its workforce](https://www.cbsnews.com/news/bumble-layoffs-workforce-whitney-wolfe-herd/).
 
 ---
 
@@ -177,6 +184,7 @@ During my time there I got more familiar with CI/CD, A/B testing and Operational
 
         <ul>
             <li><a href="https://bsky.app/profile/loicfaugeron.bsky.social">🦋 Blue Sky</a></li>
+            <li><a href="https://phpc.social/@loicfaugeron">🦣 Mastodon (phpc.social)</a></li>
             <li><a href="https://github.com/gnugat">🐙 Github</a></li>
             <li><a href="https://uk.linkedin.com/pub/loïc-faugeron/1a/a92/124">📎 LinkedIn</a></li>
         </ul>
@@ -229,15 +237,18 @@ During my time there I got more familiar with CI/CD, A/B testing and Operational
         <h3>Technical readings (books)</h3>
 
         <ul>
-            <li><a href="https://a.co/d/iPErwvv">Practical Vim: Edit Text at the Speed of Thought 2nd Edition - Drew Neil</a></li>
-            <li><a href="https://a.co/d/d0rO1Zb">Extending Symfony 2 Web Application Framework - Sebastien Armand</a></li>
-            <li><a href="https://a.co/d/9XW1wf3">A year with Symfony - Matthias Noback</a></li>
-            <li><a href="https://a.co/d/fkpiKvP">HTML5: Up and Running - Mark Pilgrim</a></li>
-            <li><a href="https://a.co/d/0J8j9BO">Patterns of Enterprise Application Architecture - Martin Fowler</a></li>
-            <li><a href="https://a.co/d/iDnj9Sy">Eloquent JavaScript: A Modern Introduction to Programming - Marijn Haverbeke</a></li>
-            <li><a href="https://a.co/d/9nyh78S">Git pro - Scott Chacon</a></li>
-            <li><a href="https://a.co/d/4H14PKS">Clean Code - Robert C. Martin</a></li>
-            <li><a href="https://a.co/d/3IdEMAg">Agile Software Development, Principles, Patterns, and Practices - Robert C. Martin</a></li>
+            <li><a href="https://www.amazon.com/dp/1718504446">2026: The Rust Programming Language - Carol Nichols, Steve Klabnik, Chris Krycho</a></li>
+            <li><a href="https://www.amazon.com/dp/1942788991">2025: The Unicorn Project - Gene Kim</a></li>
+            <li><a href="https://www.amazon.com/dp/1680501275">2024: Practical Vim: Edit Text at the Speed of Thought 2nd Edition - Drew Neil</a></li>
+            <li><a href="https://www.amazon.com/dp/1950508943">2024: The Phoenix Project - Gene Kim</a></li>
+            <li><a href="https://www.amazon.com/dp/1783287195">2014: Extending Symfony 2 Web Application Framework - Sebastien Armand</a></li>
+            <li><a href="https://www.amazon.com/dp/9082120119">2013: A year with Symfony - Matthias Noback</a></li>
+            <li><a href="https://www.amazon.com/dp/B0043D2E0E">2013: HTML5: Up and Running - Mark Pilgrim</a></li>
+            <li><a href="https://www.amazon.com/dp/0321127420">2013: Patterns of Enterprise Application Architecture - Martin Fowler</a></li>
+            <li><a href="https://www.amazon.com/dp/1593272820">2013: Eloquent JavaScript: A Modern Introduction to Programming - Marijn Haverbeke</a></li>
+            <li><a href="https://www.amazon.com/dp/1430218339">2013: Git pro - Scott Chacon</a></li>
+            <li><a href="https://www.amazon.com/dp/0132350882">2012: Clean Code - Robert C. Martin</a></li>
+            <li><a href="https://www.amazon.com/dp/0135974445">2012: Agile Software Development, Principles, Patterns, and Practices - Robert C. Martin</a></li>
         </ul>
     </section>
 </div>

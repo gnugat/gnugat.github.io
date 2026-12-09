@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Event Sourcing package
+description: "Mars Rover: creating the event-sourcing package and adding it to the monolithic repository."
 tags:
     - mars rover series
     - TDD

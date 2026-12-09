@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Master Symfony2 - Conclusion
+description: "The conclusion of the Master Symfony2 series: a summary of what we built, and where to go from there."
 tags:
     - symfony
     - master symfony2 series

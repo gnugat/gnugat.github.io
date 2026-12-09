@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHPUnit with phpspec
+description: "Using PHPUnit and phpspec together on a Fortune example: functional tests for the command with PHPUnit, and specifications for the service with phpspec."
 tags:
     - introducing library
     - phpspec

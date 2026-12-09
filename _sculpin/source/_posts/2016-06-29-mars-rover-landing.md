@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Landing
+description: "Mars Rover: implementing the land rover use case, with a twist on the Command Bus pattern."
 tags:
     - mars rover series
     - TDD

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Symfony2 Bundle, standalone
+description: "Embedding an application in a standalone Symfony2 bundle, to run its commands, browse its pages and write automated tests for it."
 tags:
     - symfony
 ---

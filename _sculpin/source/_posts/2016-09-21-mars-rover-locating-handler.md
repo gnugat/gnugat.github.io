@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Locating handler
+description: "Mars Rover: implementing the locate rover use case with LocateRoverHandler."
 tags:
     - mars rover series
     - TDD

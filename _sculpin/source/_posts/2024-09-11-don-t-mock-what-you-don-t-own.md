@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Don't mock what you don't own -- phpspec isn't a test framework"
+description: "Revisiting a test I wrote in 2014: don't mock SUT inputs, don't mock what you don't own, and why phpspec isn't a test framework."
 tags:
     - phpspec
     - tdd

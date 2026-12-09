@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Introducing Memio, code generator
+description: "Introducing Memio, a PHP code generator library, and what it could be used for: improving phpspec's generator and automating Dependency Injection."
 tags:
     - memio
     - pet project

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "eXtreme Legacy 4: Coding Standards"
+description: "eXtreme Legacy, part 4: applying coding standards to BisouLand one level at a time, from PSR-1 to PSR-12, PER CS 2.0 and Symfony."
 tags:
     - php-cs-fixer
     - extreme-legacy

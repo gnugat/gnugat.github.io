@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony Differently - part 2: Bootstrap"
+description: "Symfony Differently, part 2: bootstrapping the application with the Standard Edition, Apache configuration, tests and scripts."
 tags:
     - symfony
     - symfony differently

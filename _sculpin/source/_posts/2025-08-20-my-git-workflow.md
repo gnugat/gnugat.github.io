@@ -1,6 +1,7 @@
 ---
 layout: post
 title: My Git Workflow
+description: "My Git workflow, revisited from 2014: branching out of main, rebasing to update, and merging back into main."
 tags:
     - git
     - introducing-methodology

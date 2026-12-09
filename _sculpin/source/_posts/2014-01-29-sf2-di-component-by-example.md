@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Symfony2 Dependency Injection component, by example
+description: "Using the Symfony2 Dependency Injection component outside of Symfony: configuring services, choosing a configuration format and wiring an application."
 tags:
     - introducing library
     - symfony

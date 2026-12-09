@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Hello World, best practices - part 1.1.1
+description: "Hello World applications rarely show what a framework can do, so this series builds a real world Hello World application. Check the date before reading."
 tags:
     - april fool
 ---

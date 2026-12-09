@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHP generators and coroutines
+description: "PHP generators pause a function and resume it where it stopped, and coroutines send values back into it: the Generator API with examples."
 tags:
     - php
 ---

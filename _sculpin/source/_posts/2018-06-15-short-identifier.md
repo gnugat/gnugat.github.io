@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Short Identifier
+description: "When a resource needs an artificial identifier: auto incremental IDs, UUIDs, and short IDs made from shortened hashes, with their drawbacks and collisions."
 ---
 
 Sometimes resources can be identified by one of their attributes

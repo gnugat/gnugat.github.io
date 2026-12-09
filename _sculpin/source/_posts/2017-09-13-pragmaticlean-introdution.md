@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PragmatiClean - introduction
+description: "Clean Code or Pragmatic Code? Introducing PragmatiClean Code, a middle ground between the two."
 tags:
     - pragmaticlean
     - symfony

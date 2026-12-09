@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Super Speed Symfony - nginx
+description: "Speeding up Symfony with nginx and PHP-FPM, HTTP cache and load balancing."
 tags:
     - symfony
 ---

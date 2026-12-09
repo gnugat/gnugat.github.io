@@ -1,6 +1,8 @@
 ---
 layout: post
 title: "eXtreme Legacy 1: Dockerizing a 2005 LAMP app"
+description: "eXtreme Legacy, part 1: getting BisouLand, a 2005 LAMP browser game, to run again with Docker."
+image: /images/xl-1-bisouland-screenshot.png
 tags:
     - docker
     - extreme-legacy

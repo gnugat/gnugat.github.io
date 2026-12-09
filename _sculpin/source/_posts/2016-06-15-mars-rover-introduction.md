@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Introduction
+description: "Introducing a series building a Mars Rover, to practice monolithic repositories, CQRS, Event Sourcing and Test Driven Development."
 tags:
     - mars rover series
     - mono repo

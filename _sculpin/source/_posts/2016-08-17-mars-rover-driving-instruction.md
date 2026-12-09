@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Driving instruction
+description: "Mars Rover: extracting the driving instructions into their own class, by looking at responsibilities."
 tags:
     - mars rover series
     - TDD

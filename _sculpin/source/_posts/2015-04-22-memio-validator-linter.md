@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Memio validator and linter
+description: "Memio's validator and linter packages: writing constraints, and checking the syntax of the PHP code described by Memio models."
 tags:
     - memio
     - pet project

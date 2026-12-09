@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PragmatiClean - Command Bus
+description: "The Command Bus pattern, first the Clean Code way, then the pragmatic way, and finally a PragmatiClean Symfony example."
 tags:
     - pragmaticlean
     - symfony

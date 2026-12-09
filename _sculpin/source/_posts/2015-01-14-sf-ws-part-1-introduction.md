@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 1: Introduction"
+description: "Symfony / Web Services, part 1: introducing a series on managing web services with Symfony, starting with the profile API we're going to build."
 tags:
     - symfony
     - symfony / web services series

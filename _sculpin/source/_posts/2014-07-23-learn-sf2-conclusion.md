@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Learn Symfony2 - Conclusion
+description: "The conclusion of the Learn Symfony2 series: a summary of Composer, bundles, the kernel, routing, controllers, functional tests, and where to put your own code."
 tags:
     - symfony
     - learn symfony2 series

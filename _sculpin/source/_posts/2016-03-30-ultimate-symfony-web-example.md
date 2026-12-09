@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Web Example
+description: "The Ultimate Developer Guide to Symfony: building a web page, from the controller and logic to the wiring and the view."
 tags:
     - symfony
     - ultimate symfony series

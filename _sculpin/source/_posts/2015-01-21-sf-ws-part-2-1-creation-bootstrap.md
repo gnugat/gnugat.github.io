@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 2.1: Creation bootstrap"
+description: "Symfony / Web Services, part 2.1: installing the standard edition and setting up tests, JSON submission and authentication."
 tags:
     - symfony
     - symfony / web services series

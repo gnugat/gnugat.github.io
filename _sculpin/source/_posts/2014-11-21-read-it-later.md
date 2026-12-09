@@ -1,6 +1,7 @@
 ---
 layout: post
 title:  Read it Later
+description: "How to manage the interesting links you find but don't have time to read right away, with Pocket and IFTTT."
 tags:
     - introducing methodology
 ---

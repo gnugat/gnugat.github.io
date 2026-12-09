@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHPUnit Best Practices (Ultimate Guide)
+description: "PHPUnit best practices: unit tests, factory methods, attributes, data providers, testdox, coding standards and principles."
 tags:
     - phpunit
     - reference

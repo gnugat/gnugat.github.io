@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Learn Symfony2 - part 2: Empty application"
+description: "Learn Symfony2, part 2: creating an empty application with a front controller, an application kernel, logs, cache and Apache configuration."
 tags:
     - symfony
     - learn symfony2 series

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Tests: Tools overview"
+description: "An overview of PHP testing tools: PHPUnit for unit and functional tests, and Selenium, CasperJS or Goutte for user interface tests."
 tags:
     - tests series
 ---

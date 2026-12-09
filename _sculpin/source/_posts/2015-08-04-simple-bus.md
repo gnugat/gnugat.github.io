@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Simple Bus
+description: "SimpleBus, Matthias Noback's lightweight library for the Command Bus design pattern, with CQRS, a usage example and tips."
 tags:
     - introducing library
     - simple bus

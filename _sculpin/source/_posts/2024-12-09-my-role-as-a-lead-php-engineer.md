@@ -1,6 +1,7 @@
 ---
 layout: post
 title: My role as a Lead PHP Engineer
+description: "What my role as a Lead PHP Engineer involves: responsibilities, Agile, Test Driven Development, code review and mentoring."
 tags:
     - lead developer
 ---

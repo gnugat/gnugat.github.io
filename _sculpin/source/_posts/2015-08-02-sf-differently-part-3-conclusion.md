@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony Differently - part 3: Conclusion"
+description: "Symfony Differently, part 3: concluding the series early, with a list of optimizations, their impact, and a look at HTTP cache."
 tags:
     - symfony
     - symfony differently

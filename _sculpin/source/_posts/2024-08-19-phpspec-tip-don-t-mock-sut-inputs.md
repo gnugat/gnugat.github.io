@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "phpspec tip: don't mock SUT inputs"
+description: "A phpspec tip from an old test of mine: don't mock the inputs of the System Under Test."
 tags:
     - phpspec
     - tdd

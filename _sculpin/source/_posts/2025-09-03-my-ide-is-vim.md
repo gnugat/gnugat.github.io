@@ -1,6 +1,7 @@
 ---
 layout: post
 title: My IDE is Vim
+description: "Why Vim is my IDE, and not just a text editor: my history with IDEs, what makes an IDE, and Vim motions."
 tags:
     - introducing-tools
     - Vim

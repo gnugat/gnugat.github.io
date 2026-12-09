@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHPUnit setUp() is a lie
+description: "PHPUnit creates one instance of the test class per test method, so setUp() doesn't do what you might think: a proof, and what to do about it."
 tags:
     - phpunit
 ---

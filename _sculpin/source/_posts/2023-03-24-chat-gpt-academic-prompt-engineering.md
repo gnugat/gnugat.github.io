@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "ChatGPT: fluff or not? Academic Prompt Engineering"
+description: "Is ChatGPT fluff, or actually useful? Trying out academic prompt engineering techniques: X-shot, Chain of Thought and Generated Knowledge prompting."
 tags: ChatGPT
 ---
 

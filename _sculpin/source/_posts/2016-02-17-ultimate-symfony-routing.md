@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Routing
+description: "The Ultimate Developer Guide to Symfony: the Routing component, and configuring routes in YAML."
 tags:
     - symfony
     - ultimate symfony series

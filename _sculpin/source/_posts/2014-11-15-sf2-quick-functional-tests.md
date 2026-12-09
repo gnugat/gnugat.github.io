@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Symfony2 - Quick functional tests
+description: "With thin controllers and commands, functional tests only need to check status and exit codes: here's how to write them quickly with Symfony2."
 tags:
     - symfony
 ---

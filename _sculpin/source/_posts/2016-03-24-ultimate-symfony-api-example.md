@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - API Example
+description: "The Ultimate Developer Guide to Symfony: building an API endpoint, from the project and controller to the logic and its wiring."
 tags:
     - symfony
     - ultimate symfony series

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHP Tokenizer
+description: "How to use PHP's Tokenizer extension, whose documentation is a bit empty: what PHP tokens are, and its basic API."
 tags:
     - php
 ---

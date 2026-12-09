@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Skeleton
+description: "The Ultimate Developer Guide to Symfony: organising an application skeleton, from editions and AppBundle to decoupling and monolithic repositories."
 tags:
     - symfony
     - ultimate symfony series

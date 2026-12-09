@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Locating package
+description: "Mars Rover: why locating the rover needs a new package, and creating the location package in the monolithic repository."
 tags:
     - mars rover series
     - CQRS

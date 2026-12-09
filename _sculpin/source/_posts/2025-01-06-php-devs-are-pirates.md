@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHP devs are Pirates
+description: "PHP has a long history of adopting ideas and tools from other technologies, and turning them into robust implementations that fit its ecosystem."
 tags:
     - thoughts
 ---

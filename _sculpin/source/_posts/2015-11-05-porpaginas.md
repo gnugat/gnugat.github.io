@@ -1,6 +1,7 @@
 ---
 layout: post
 title: porpaginas
+description: "porpaginas, a pagination library that doesn't require a QueryBuilder, unlike Pagerfanta or KnpPaginator."
 tags:
     - introducing library
     - porpaginas

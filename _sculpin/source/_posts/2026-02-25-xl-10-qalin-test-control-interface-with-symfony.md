@@ -1,6 +1,8 @@
 ---
 layout: post
 title: "Qalin: Test Control Interface, built with modern Symfony"
+description: "Qalin, a Test Control Interface built with modern Symfony to set up test data for BisouLand, with actions and scenarios available from the CLI, an API and a web page."
+image: /images/xl-10-qalin-web.png
 tags:
     - extreme-legacy
     - symfony

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: HTTP Cache
+description: "How HTTP cache works: cacheable responses, expiration and validation strategies, and a cheat sheet of Cache-Control values and HTTP dates."
 tags:
     - http
 ---
