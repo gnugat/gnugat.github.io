@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Strategy Pattern, Symfony and autowiring
+description: "The Strategy Pattern in Symfony: configuring the strategies in YAML, with a compiler pass, and with autowiring and TaggedIterator since Symfony 5.3."
 tags:
     - design pattern
     - symfony

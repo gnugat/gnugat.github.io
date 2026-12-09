@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Tests cheat sheet
+description: "A cheat sheet summing up the series on tests: definitions, tools, Test Driven Development and Behavior Driven Development, with references."
 tags:
     - tests series
 ---

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Event Dispatcher
+description: "The Ultimate Developer Guide to Symfony: the Event Dispatcher component, and the HttpKernel events from kernel.request to kernel.terminate."
 tags:
     - symfony
     - ultimate symfony series

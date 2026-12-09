@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "phpspec: a quick tour"
+description: "A quick tour of phpspec: installation, its specify / describe workflow, its generated boilerplate, and Prophecy, its test double framework."
 tags:
     - tests series
     - introducing tool

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Symfony Sessions introduction
+description: "An introduction to Symfony's Session, which wraps $_SESSION and the session_*() functions: simple and deep attributes, and troubleshooting."
 tags:
     - symfony
     - introducing library

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Console
+description: "The Ultimate Developer Guide to Symfony: the Console component, with applications, commands, input and output."
 tags:
     - symfony
     - ultimate symfony series

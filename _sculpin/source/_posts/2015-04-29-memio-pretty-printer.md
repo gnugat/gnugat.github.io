@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Memio Pretty Printer
+description: "Memio's pretty printer: what a pretty printer is, generating PHP code from models with any template engine, and using custom templates."
 tags:
     - memio
     - pet project

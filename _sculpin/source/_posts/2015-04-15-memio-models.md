@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Memio models
+description: "Memio models: describing PHP code (classes, methods, arguments...) with objects, and building them dynamically."
 tags:
     - memio
     - pet project

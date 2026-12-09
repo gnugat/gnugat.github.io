@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Driving event
+description: "Mars Rover: completing the driving use case with DriveRoverHandler, which records a driving event."
 tags:
     - mars rover series
     - TDD

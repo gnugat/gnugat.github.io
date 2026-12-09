@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Event Driven Architecture
+description: "How nginx outperforms Apache, and what NodeJS means by \"event-driven, non-blocking I/O\": a story of input and output."
 ---
 
 Ever wondered how [nginx](http://nginx.com/) outperforms [Apache](https://httpd.apache.org/)

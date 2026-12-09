@@ -1,6 +1,7 @@
 ---
 layout: post
 title: My Dotfiles
+description: "How I back up and install my configuration on any machine with my dotfiles repository: why, what dotfiles are, and how to manage them."
 tags:
     - introducing-methodology
 ---

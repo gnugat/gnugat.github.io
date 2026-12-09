@@ -1,6 +1,7 @@
 ---
 layout: post
 title:  Bootstrap the markdown files of your FOSS project
+description: "Using fossil to generate the README, LICENSE and other markdown files every Free or Open Source project needs, for applications, libraries and Symfony2 bundles."
 tags:
     - introducing tool
     - pet project

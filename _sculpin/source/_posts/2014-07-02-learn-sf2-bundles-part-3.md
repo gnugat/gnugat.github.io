@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Learn Symfony2 - part 3: Bundles"
+description: "Learn Symfony2, part 3: what bundles are, how they extend the Dependency Injection Container, and the two kinds of bundles."
 tags:
     - symfony
     - learn symfony2 series

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Semantic Versioning
+description: "Semantic Versioning in practice: defining the public API, private and public classes, exceptions, and how to change the API without complete rewrites."
 tags:
     - introducing methodology
 ---

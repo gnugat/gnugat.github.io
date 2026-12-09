@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Facade design pattern, by example
+description: "The Facade design pattern by example: hiding low level file manipulation behind a single high level API."
 tags:
     - design pattern
     - redaktilo

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Lightweight console library
+description: "Konzolo, a lightweight console library: creating commands, binding them into an application, and validating their input."
 tags:
     - pet project
     - deprecated

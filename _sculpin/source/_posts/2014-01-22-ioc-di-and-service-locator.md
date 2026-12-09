@@ -1,6 +1,7 @@
 ---
 layout: post
 title:  Inversion of Control, Dependency Injection, Dependency Injection Container and Service Locator
+description: "What Inversion of Control, Dependency Injection, Dependency Injection Containers and Service Locators are, and how they relate to each other."
 tags:
     - design pattern
 ---

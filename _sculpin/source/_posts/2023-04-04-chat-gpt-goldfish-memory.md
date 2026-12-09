@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "ChatGPT: fluff or not? Goldfish Memory"
+description: "Is ChatGPT fluff, or actually useful? Why it forgets earlier parts of a conversation, the prompt size limit, and how to work around it."
 tags: ChatGPT
 ---
 

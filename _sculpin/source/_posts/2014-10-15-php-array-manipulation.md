@@ -1,6 +1,7 @@
 ---
 layout: post
 title: PHP array manipulation
+description: "Manipulating PHP arrays: finding, inserting and removing elements, reading and saving them from files, and a better way with Redaktilo."
 tags:
     - redaktilo
     - pet project

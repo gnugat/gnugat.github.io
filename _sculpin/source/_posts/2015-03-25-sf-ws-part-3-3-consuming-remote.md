@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 3.3: Consuming, remote calls"
+description: "Symfony / Web Services, part 3.3: making the remote calls, with credential configuration, a profile gateway and a create profile command."
 tags:
     - symfony
     - phpspec

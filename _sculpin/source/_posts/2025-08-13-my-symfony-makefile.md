@@ -1,6 +1,7 @@
 ---
 layout: post
 title: My Symfony Makefile
+description: "The Makefile I use for Docker-based Symfony projects, to avoid typing long commands to start services, open a shell, install dependencies or run tests."
 tags:
     - php
     - symfony

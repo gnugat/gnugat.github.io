@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - HTTP Kernel
+description: "The Ultimate Developer Guide to Symfony: HttpKernel and HttpFoundation, the components at the heart of a Symfony application, with an example."
 tags:
     - symfony
     - ultimate symfony series

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Pomodoro: manage your breaks, improve your focus"
+description: "The Pomodoro Technique: 25 minutes of focused work followed by a 5 minute break, with its benefits, drawbacks and a few tips."
 tags:
     - introducing methodology
 ---

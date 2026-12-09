@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Landing coordinates
+description: "Mars Rover: extracting the landing coordinates into their own class, by looking at responsibilities."
 tags:
     - mars rover series
     - TDD

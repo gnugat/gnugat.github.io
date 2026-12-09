@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Learn Symfony2 - part 5: Tests"
+description: "Learn Symfony2, part 5: installing PHPUnit, configuring environments, and writing functional tests for a REST API."
 tags:
     - symfony
     - learn symfony2 series

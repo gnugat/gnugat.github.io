@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Bundle
+description: "The Ultimate Developer Guide to Symfony: how HttpKernel enables reusable code with bundles, their extensions and compiler passes."
 tags:
     - symfony
     - ultimate symfony series

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Find all available Fully Qualified ClassNames
+description: "Finding all the Fully Qualified ClassNames available in a PHP project, including the ones get_declared_classes() can't see because of autoloading."
 tags:
     - php
     - pet project

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Turn your PHP app into a standalone binary"
+description: "How I turned DTK, a PHP CLI tool, into a standalone binary: packaging it as a PHAR, then assembling it with static PHP micro binaries."
 tags:
     - php
 ---

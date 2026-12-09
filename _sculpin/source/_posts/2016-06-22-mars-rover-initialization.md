@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Initialization
+description: "Mars Rover: creating the monolithic repository and its first package, navigation."
 tags:
     - mars rover series
     - mono repo

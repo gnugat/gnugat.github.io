@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Locating moving
+description: "Mars Rover: moving the coordinates and orientation into geolocation, and updating navigation and location accordingly."
 tags:
     - mars rover series
     - TDD

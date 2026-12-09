@@ -1,6 +1,8 @@
 ---
 layout: post
 title: "Blazingly PHPast Symfony 8.1"
+description: "How many users can an idiomatic Symfony 8.1 app handle on a $12 server? Optimising it one step at a time, in FrankenPHP's Classic and Worker Modes."
+image: /images/blazingly-phpast-users-per-phase.png
 toc: true
 tags:
     - symfony
@@ -41,7 +43,7 @@ Nobody says Node isn't JavaScript because its HTTP parser is C, right?
 > - _Classic_: Persistent Connection (+41%), No ORM (+29%), Read Model (+25%)<br>
 > - _Worker_: Read Model (+58%), JsonStreamer (+40%), Plain SQL Reads (+23%)<br>
 >
-> <img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), Classic Mode from 250 to 1,500" src="/images/blazingly-phpast-users-per-phase.svg" width="100%" />
+> <img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), Classic Mode from 250 to 1,500" src="/images/blazingly-phpast-users-per-phase.png" width="100%" />
 
 Now, sharpen your attention (it's going to be a long, human made, article), and...<br>
 _Let's get technical, technical, let's get technical, ooh 🎶_.

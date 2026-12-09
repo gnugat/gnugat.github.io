@@ -1,6 +1,7 @@
 ---
 layout: post
 title: The Ultimate Developer Guide to Symfony - Dependency Injection
+description: "The Ultimate Developer Guide to Symfony: the Dependency Injection component, with parameters, extensions, compiler passes and tags."
 tags:
     - symfony
     - ultimate symfony series

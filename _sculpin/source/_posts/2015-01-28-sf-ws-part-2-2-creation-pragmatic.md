@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Symfony / Web Services - part 2.2: Creation, the pragmatic way"
+description: "Symfony / Web Services, part 2.2: creating an endpoint the pragmatic way, with a controller, an entity, the database and error management."
 tags:
     - symfony
     - phpspec

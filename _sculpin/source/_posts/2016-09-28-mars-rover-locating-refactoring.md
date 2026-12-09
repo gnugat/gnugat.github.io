@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Mars Rover, Locating refactoring
+description: "Mars Rover: refactoring with a Location class, and updating LandRover to use it."
 tags:
     - mars rover series
     - TDD

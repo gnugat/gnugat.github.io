@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "TDD: just do it!"
+description: "Reading about TDD only gets you so far: the only way to grasp it is to practice, writing tests before code, making them pass, then refactoring."
 tags:
     - tests series
 ---

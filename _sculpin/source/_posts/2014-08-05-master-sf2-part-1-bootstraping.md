@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Master Symfony2 - part 1: Bootstraping"
+description: "Master Symfony2, part 1: bootstrapping a Fortune application with Composer's create-project, an application bundle and Apache configuration."
 tags:
     - symfony
     - master symfony2 series

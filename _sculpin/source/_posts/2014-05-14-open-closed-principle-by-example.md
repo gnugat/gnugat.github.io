@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Open/Closed principle, by example
+description: "The Open/Closed principle by example: refactoring code so that new features can be added without modifying the existing code."
 tags:
     - design principle
     - redaktilo

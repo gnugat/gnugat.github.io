@@ -1,6 +1,8 @@
 ---
 layout: post
 title: Super Speed Symfony - ReactPHP
+description: "Running a Symfony application as an HTTP server with ReactPHP, then benchmarking and profiling it against the regular version."
+image: /images/super-speed-sf-react-php-graph.png
 tags:
     - symfony
 ---

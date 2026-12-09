@@ -1,6 +1,8 @@
 ---
 layout: post
 title: "eXtreme Legacy 3: End to End Tests"
+description: "eXtreme Legacy, part 3: identifying a bug in BisouLand, writing an end to end test for it, then fixing it."
+image: /images/xl-3-the-plan.jpg
 tags:
     - phpunit
     - extreme-legacy

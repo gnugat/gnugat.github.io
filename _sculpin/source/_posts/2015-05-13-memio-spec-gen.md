@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Memio SpecGen v0.1
+description: "Memio SpecGen, a phpspec extension built with Memio, which improves phpspec's code generation, with an example."
 tags:
     - memio
     - specgen

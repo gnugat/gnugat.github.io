@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Decouple from Decoupling
+description: "Decoupling is a good protection against change, but it shouldn't always be applied: Clean Code, pragmatism, and knowing when to stop."
 tags:
     - decoupling
 ---

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Redaktilo: because your code too needs an editor"
+description: "Introducing Redaktilo, a library to edit files the way you would with an editor: YAML configuration, JSON files and PHP source code."
 tags:
     - redaktilo
     - pet project

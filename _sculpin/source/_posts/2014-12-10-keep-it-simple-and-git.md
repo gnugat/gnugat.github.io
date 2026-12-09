@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Keep It Simple and Git
+description: "A simple Git workflow: working on small changes, getting them ready, managing conflicts, merging and deploying."
 tags:
     - introducing methodology
     - git

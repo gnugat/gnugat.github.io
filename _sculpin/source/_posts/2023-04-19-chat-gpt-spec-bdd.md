@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "ChatGPT: fluff or not? SpecBDD"
+description: "Is ChatGPT fluff, or actually useful? Comparing phpspec's code generator with ChatGPT for spec BDD."
 tags:
     - ChatGPT
     - TDD

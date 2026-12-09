@@ -1,0 +1,6 @@
+# Production overrides, used by `sculpin generate --env=prod`.
+# Absolute URLs are needed by social media previews, the sitemap and the feed.
+imports:
+    - sculpin_site.yml
+
+url: https://gnugat.github.io

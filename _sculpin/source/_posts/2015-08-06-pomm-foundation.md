@@ -1,6 +1,7 @@
 ---
 layout: post
 title: Pomm Foundation
+description: "Pomm Foundation, an alternative to Doctrine DBAL and ORM specialised in PostgreSQL: installation and usage."
 tags:
     - introducing library
     - pomm

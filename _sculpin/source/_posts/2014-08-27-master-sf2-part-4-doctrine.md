@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Master Symfony2 - part 4: Doctrine"
+description: "Master Symfony2, part 4: persisting data with DoctrineBundle, configuring the schema, adapting the gateway and mocking the database in tests."
 tags:
     - symfony
     - master symfony2 series

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Behat: a quick tour"
+description: "A quick tour of Behat: writing user stories, defining contexts, and turning acceptance criteria into an automated flow."
 tags:
     - tests series
 ---

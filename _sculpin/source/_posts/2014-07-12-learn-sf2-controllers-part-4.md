@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Learn Symfony2 - part 4: Controllers"
+description: "Learn Symfony2, part 4: routing, controllers, and the Request and Response APIs."
 tags:
     - symfony
     - learn symfony2 series
