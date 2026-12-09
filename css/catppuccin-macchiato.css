@@ -170,6 +170,31 @@ input[type="button"].button-reference:focus {
   border-color: var(--green);
 }
 
+/* Navigation buttons: rainbow, without red (deprecated), green (reference) and blue (links) */
+.button.button-peach,
+.button.button-yellow,
+.button.button-teal,
+.button.button-lavender,
+.button.button-mauve {
+  color: var(--base);
+}
+
+.button.button-peach { background-color: var(--peach); border-color: var(--peach); }
+.button.button-yellow { background-color: var(--yellow); border-color: var(--yellow); }
+.button.button-teal { background-color: var(--teal); border-color: var(--teal); }
+.button.button-lavender { background-color: var(--lavender); border-color: var(--lavender); }
+.button.button-mauve { background-color: var(--mauve); border-color: var(--mauve); }
+
+.button.button-peach:hover, .button.button-peach:focus,
+.button.button-yellow:hover, .button.button-yellow:focus,
+.button.button-teal:hover, .button.button-teal:focus,
+.button.button-lavender:hover, .button.button-lavender:focus,
+.button.button-mauve:hover, .button.button-mauve:focus {
+  color: var(--base);
+  border-color: var(--text);
+  filter: brightness(1.1);
+}
+
 /* Forms */
 input[type="email"],
 input[type="number"],
@@ -209,9 +234,115 @@ code {
   color: var(--text);
 }
 
-pre > code {
+pre > code,
+pre code.hljs {
   background-color: var(--surface0);
   color: var(--text);
+}
+
+/* Syntax highlighting (highlight.js), Catppuccin Macchiato */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em;
+}
+
+code.hljs {
+  padding: 3px 5px;
+}
+
+.hljs-keyword,
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-name {
+  color: var(--mauve);
+}
+
+.hljs-built_in,
+.hljs-doctag,
+.hljs-deletion {
+  color: var(--red);
+}
+
+.hljs-type,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-selector-tag {
+  color: var(--yellow);
+}
+
+.hljs-literal,
+.hljs-number,
+.hljs-meta,
+.hljs-variable.constant_ {
+  color: var(--peach);
+}
+
+.hljs-string,
+.hljs-attribute,
+.hljs-quote,
+.hljs-code,
+.hljs-addition {
+  color: var(--green);
+}
+
+.hljs-regexp,
+.hljs-char.escape_ {
+  color: var(--pink);
+}
+
+.hljs-symbol,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: var(--flamingo);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-attr,
+.hljs-selector-id {
+  color: var(--blue);
+}
+
+.hljs-property,
+.hljs-tag,
+.hljs-bullet,
+.hljs-formula,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--teal);
+}
+
+.hljs-operator {
+  color: var(--sky);
+}
+
+.hljs-link {
+  color: var(--sapphire);
+}
+
+.hljs-punctuation,
+.hljs-subst {
+  color: var(--overlay2);
+}
+
+.hljs-params {
+  color: var(--text);
+}
+
+.hljs-comment {
+  color: var(--overlay0);
+  font-style: italic;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
 }
 
 /* Tables */
@@ -232,7 +363,7 @@ hr {
 
 /* Blockquotes */
 blockquote {
-  border-left: 4px solid var(--surface1);
+  border-left: 4px solid var(--mauve);
   color: var(--subtext1);
   background-color: var(--surface0);
   padding: 1rem;
@@ -255,6 +386,61 @@ blockquote {
 
 .sub-title {
   color: var(--subtext1);
+}
+
+/* Gradient on the site name */
+.title h1 > a {
+  background-image: linear-gradient(90deg, var(--peach), var(--green), var(--mauve));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* "Technical Blog" below the site name */
+.title h1 .sub-title {
+  color: var(--sapphire);
+}
+
+/* Date below article titles */
+article > header .sub-title {
+  color: var(--overlay2);
+}
+
+/* Rainbow ring around the profile picture */
+.avatar {
+  padding: 4px;
+  background-image: conic-gradient(
+    var(--red),
+    var(--peach),
+    var(--yellow),
+    var(--green),
+    var(--sapphire),
+    var(--mauve),
+    var(--red)
+  );
+  position: relative;
+}
+
+/* Unicorn horn, sticking out of the ring at one o'clock */
+.avatar::after {
+  content: "";
+  position: absolute;
+  left: 140px;
+  top: 8px;
+  width: 72px;
+  height: 18px;
+  transform-origin: left center;
+  transform: rotate(-22deg);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  background-image: linear-gradient(
+    90deg,
+    var(--red),
+    var(--peach),
+    var(--yellow),
+    var(--green),
+    var(--sapphire),
+    var(--mauve)
+  );
 }
 
 /* Smooth transitions */
@@ -292,7 +478,7 @@ hr, blockquote {
 
 @media (min-width: 1300px) {
   .toc {
-    border-left: 2px solid var(--surface1);
+    border-left: 4px solid var(--blue);
     padding-left: 1rem;
   }
 }

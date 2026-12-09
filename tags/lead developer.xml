@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[My role as a Lead PHP Engineer]]></title>
-            <link href="/2024/12/09/my-role-as-a-lead-php-engineer.html"/>
+            <link href="https://gnugat.github.io/2024/12/09/my-role-as-a-lead-php-engineer.html"/>
             <updated>2024-12-09T00:00:00+00:00</updated>
-            <id>/2024/12/09/my-role-as-a-lead-php-engineer.html</id>
+            <id>https://gnugat.github.io/2024/12/09/my-role-as-a-lead-php-engineer.html</id>
             <content type="html"><![CDATA[<h2 id="about-me">About me</h2>
 
 <p>In September 2014, I left SensioLabs (the creator of the Symfony Framework)

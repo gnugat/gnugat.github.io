@@ -3,39 +3,51 @@
 <head>
     <meta charset="utf-8">
     <title>The Ultimate Developer Guide to Symfony - Dependency Injection - Loïc Faugeron - Technical Blog</title>
-    <meta name="description" content="Technical articles about Symfony and TDD">
+        <meta name="description" content="The Ultimate Developer Guide to Symfony: the Dependency Injection component, with parameters, extensions, compiler passes and tags.">
     <meta name="author" content="Loïc Faugeron">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="canonical" href="/2016/02/24/ultimate-symfony-dependency-injection.html"/>
-        <link rel="alternate" href="/feed/atom.xml" type="application/atom+xml" title="Loïc Faugeron"/>
+    <link rel="canonical" href="https://gnugat.github.io/2016/02/24/ultimate-symfony-dependency-injection.html"/>
+
+    <meta property="og:site_name" content="Loïc Faugeron - Technical Blog">
+    <meta property="og:title" content="The Ultimate Developer Guide to Symfony - Dependency Injection">
+    <meta property="og:description" content="The Ultimate Developer Guide to Symfony: the Dependency Injection component, with parameters, extensions, compiler passes and tags.">
+    <meta property="og:url" content="https://gnugat.github.io/2016/02/24/ultimate-symfony-dependency-injection.html">
+    <meta property="og:image" content="https://gnugat.github.io/images/profile.jpg">
+    <meta property="og:locale" content="en_GB">
+        <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2016-02-24T00:00:00+00:00">
+    <meta property="article:author" content="Loïc Faugeron">
+        <meta property="article:tag" content="symfony">
+        <meta property="article:tag" content="ultimate symfony series">
+        <meta property="article:tag" content="reference">
+                <link rel="alternate" href="https://gnugat.github.io/feed/atom.xml" type="application/atom+xml" title="Loïc Faugeron"/>
     
-    <link rel="stylesheet" href="/css/normalize.css">
-    <link rel="stylesheet" href="/css/skeleton.css">
-    <link rel="stylesheet" href="/css/dop-dop-dop.css">
-    <link rel="stylesheet" href="/css/github-dark.min.css">
-    <link rel="stylesheet" href="/css/catppuccin-macchiato.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/normalize.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/skeleton.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/catppuccin-macchiato.css">
 </head>
 <body class="">
     <div class="container">
         <header class="title">
             <div class="title-banner">
                 <h1>
-                    <a href="/">Loïc Faugeron</a>
+                    <a href="https://gnugat.github.io/">Loïc Faugeron</a>
                     <span class="sub-title">Technical Blog</span>
                 </h1>
-                <a class="avatar" href="/about">
-                    <img src="/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
+                <a class="avatar" href="https://gnugat.github.io/about">
+                    <img src="https://gnugat.github.io/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
                 </a>
             </div>
 
-            <nav class="row">
-                <a class="button two columns" href="/about">About</a>
-                <a class="button two columns" href="/">Articles</a>
-                <a class="button three columns" href="/best-articles">Best Articles</a>
-                <a class="button two columns" href="/feed/atom.xml">RSS</a>
-                <a class="button two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
+            <nav class="row site-nav">
+                <a class="button button-peach two columns" href="https://gnugat.github.io/about">About</a>
+                <a class="button button-yellow two columns" href="https://gnugat.github.io/">Articles</a>
+                <a class="button button-teal three columns" href="https://gnugat.github.io/best-articles">Best Articles</a>
+                <a class="button button-lavender two columns" href="https://gnugat.github.io/feed/atom.xml">RSS</a>
+                <a class="button button-mauve two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
             </nav>
         </header>
 
@@ -46,9 +58,9 @@
     <span class="sub-title">24/02/2016</span>
 </h2>
                             <nav>
-                                                            <a class="button " href="/tags/symfony">symfony</a>
-                                                            <a class="button " href="/tags/ultimate%20symfony%20series">ultimate symfony series</a>
-                                                                                        <a class="button button-reference" href="/tags/reference">reference</a>
+                                                            <a class="button " href="https://gnugat.github.io/tags/symfony">symfony</a>
+                                                            <a class="button " href="https://gnugat.github.io/tags/ultimate%20symfony%20series">ultimate symfony series</a>
+                                                                                        <a class="button button-reference" href="https://gnugat.github.io/tags/reference">reference</a>
                     </nav>
                 </header>
 
@@ -684,26 +696,26 @@ so the number of services doesn't impact the performances of the application.</p
 
     
             <footer>
-                            <nav class="row">
-                            <a class="button six columns" href="/2016/02/17/ultimate-symfony-routing.html" title="The Ultimate Developer Guide to Symfony - Routing">Previous &lt; The Ultimate Developer Guide to Symfony - Routing</a>
-                                        <a class="button six columns" href="/2016/03/02/ultimate-symfony-console.html" title="The Ultimate Developer Guide to Symfony - Console">Next &gt; The Ultimate Developer Guide to Symfony - Console</a>
+                            <nav class="row post-nav">
+                            <a class="button six columns" href="https://gnugat.github.io/2016/02/17/ultimate-symfony-routing.html" title="The Ultimate Developer Guide to Symfony - Routing">Previous &lt; The Ultimate Developer Guide to Symfony - Routing</a>
+                                        <a class="button six columns" href="https://gnugat.github.io/2016/03/02/ultimate-symfony-console.html" title="The Ultimate Developer Guide to Symfony - Console">Next &gt; The Ultimate Developer Guide to Symfony - Console</a>
                     </nav>
                     <hr />
             </footer>
         </article>
 
         <footer>
-            <nav class="row">
-                <a class="button two columns" href="/about">About</a>
-                <a class="button two columns" href="/">Articles</a>
-                <a class="button three columns" href="/best-articles">Best Articles</a>
-                <a class="button two columns" href="/feed/atom.xml">RSS</a>
-                <a class="button two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
+            <nav class="row site-nav">
+                <a class="button button-peach two columns" href="https://gnugat.github.io/about">About</a>
+                <a class="button button-yellow two columns" href="https://gnugat.github.io/">Articles</a>
+                <a class="button button-teal three columns" href="https://gnugat.github.io/best-articles">Best Articles</a>
+                <a class="button button-lavender two columns" href="https://gnugat.github.io/feed/atom.xml">RSS</a>
+                <a class="button button-mauve two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
             </nav>
         </footer>
     </div>
 
-    <script src="/js/highlight.min.js"></script>
+    <script src="https://gnugat.github.io/js/highlight.min.js"></script>
     <script type="text/javascript">hljs.highlightAll();</script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q9V6KYH7PW"></script>
     <script type="text/javascript">

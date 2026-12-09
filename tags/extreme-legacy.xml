@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[PHP-TUI]]></title>
-            <link href="/2026/03/18/xl-12-php-tui.html"/>
+            <link href="https://gnugat.github.io/2026/03/18/xl-12-php-tui.html"/>
             <updated>2026-03-18T00:00:00+00:00</updated>
-            <id>/2026/03/18/xl-12-php-tui.html</id>
+            <id>https://gnugat.github.io/2026/03/18/xl-12-php-tui.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 
@@ -1002,9 +1002,9 @@ My geek honour is therefore saved 😼.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 11: A PHP Monorepo of Apps and Packages]]></title>
-            <link href="/2026/03/04/xl-11-monorepo.html"/>
+            <link href="https://gnugat.github.io/2026/03/04/xl-11-monorepo.html"/>
             <updated>2026-03-04T00:00:00+00:00</updated>
-            <id>/2026/03/04/xl-11-monorepo.html</id>
+            <id>https://gnugat.github.io/2026/03/04/xl-11-monorepo.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 
@@ -1578,9 +1578,9 @@ a CLI tool for managing dependencies across all packages in a monorepo at once:
         </entry>
             <entry>
             <title type="html"><![CDATA[Qalin: Test Control Interface, built with modern Symfony]]></title>
-            <link href="/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html"/>
+            <link href="https://gnugat.github.io/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html"/>
             <updated>2026-02-25T00:00:00+00:00</updated>
-            <id>/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html</id>
+            <id>https://gnugat.github.io/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 
@@ -2460,9 +2460,9 @@ needs, and Symfony giving us both is the point.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 9: XSS Vulnerability]]></title>
-            <link href="/2026/01/21/xl-9-xss-vulnerability.html"/>
+            <link href="https://gnugat.github.io/2026/01/21/xl-9-xss-vulnerability.html"/>
             <updated>2026-01-21T00:00:00+00:00</updated>
-            <id>/2026/01/21/xl-9-xss-vulnerability.html</id>
+            <id>https://gnugat.github.io/2026/01/21/xl-9-xss-vulnerability.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 Awakened by the sins of forgotten sanitization,
   the Cookie Burglar breaches the walls of client-side trust,
@@ -3077,9 +3077,9 @@ the most common web application attacks.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 8: From MySQL to PostgreSQL]]></title>
-            <link href="/2025/12/03/xl-8-postgresql.html"/>
+            <link href="https://gnugat.github.io/2025/12/03/xl-8-postgresql.html"/>
             <updated>2025-12-03T00:00:00+00:00</updated>
-            <id>/2025/12/03/xl-8-postgresql.html</id>
+            <id>https://gnugat.github.io/2025/12/03/xl-8-postgresql.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Legacy Executioner casts MySQL into the void of deprecated technologies,
   summoning PostgreSQL from the northern lands
@@ -4007,9 +4007,9 @@ it's possible to do all this in one single query:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 7: Rector]]></title>
-            <link href="/2025/11/26/xl-7-rector.html"/>
+            <link href="https://gnugat.github.io/2025/11/26/xl-7-rector.html"/>
             <updated>2025-11-26T00:00:00+00:00</updated>
-            <id>/2025/11/26/xl-7-rector.html</id>
+            <id>https://gnugat.github.io/2025/11/26/xl-7-rector.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 Behold Rector, the Metamorphosis Overlord,
   wielding the dark grimoire of AST manipulation to transmute ancient incantations of PHP 5.6
@@ -4572,9 +4572,9 @@ the code quality improvements you've worked so hard to achieve.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 6: From PHP 5 to PHP 8]]></title>
-            <link href="/2025/11/19/xl-6-php-8.html"/>
+            <link href="https://gnugat.github.io/2025/11/19/xl-6-php-8.html"/>
             <updated>2025-11-19T00:00:00+00:00</updated>
-            <id>/2025/11/19/xl-6-php-8.html</id>
+            <id>https://gnugat.github.io/2025/11/19/xl-6-php-8.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Migration Warlord breaks the rusted shackles of PHP 5.6,
   leading the great exodus through the valleys of breaking changes,
@@ -4912,9 +4912,9 @@ from <code>3.186</code> to <code>2.446</code></li>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 5: PDO]]></title>
-            <link href="/2025/10/22/xl-5-pdo.html"/>
+            <link href="https://gnugat.github.io/2025/10/22/xl-5-pdo.html"/>
             <updated>2025-10-22T00:00:00+01:00</updated>
-            <id>/2025/10/22/xl-5-pdo.html</id>
+            <id>https://gnugat.github.io/2025/10/22/xl-5-pdo.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Parameter Paladin storms forth from the OWASP bastion,
   raising the impenetrable shield of Prepared Statements,
@@ -5183,9 +5183,9 @@ which will provide a big performance boost as well as many security patches.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 4: Coding Standards]]></title>
-            <link href="/2025/10/01/xl-4-coding-standards.html"/>
+            <link href="https://gnugat.github.io/2025/10/01/xl-4-coding-standards.html"/>
             <updated>2025-10-01T00:00:00+01:00</updated>
-            <id>/2025/10/01/xl-4-coding-standards.html</id>
+            <id>https://gnugat.github.io/2025/10/01/xl-4-coding-standards.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Coding Standards Inquisitor rises from the sulphurous pits of Legacy Chaos,
   brandishing the iron scriptures of Style Guides,
@@ -6165,9 +6165,9 @@ The fixer is part of the following rule sets:
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 3: End to End Tests]]></title>
-            <link href="/2025/09/24/xl-3-end-to-end-tests.html"/>
+            <link href="https://gnugat.github.io/2025/09/24/xl-3-end-to-end-tests.html"/>
             <updated>2025-09-24T00:00:00+01:00</updated>
-            <id>/2025/09/24/xl-3-end-to-end-tests.html</id>
+            <id>https://gnugat.github.io/2025/09/24/xl-3-end-to-end-tests.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Beta Destroyer breaks free from the crypts of Manual Testing,
   forging unbreakable chains of End to End test scenarios,
@@ -6774,9 +6774,9 @@ and by creating an API so we can also have integration tests.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 2: Smoke Tests]]></title>
-            <link href="/2025/09/17/xl-2-smoke-tests.html"/>
+            <link href="https://gnugat.github.io/2025/09/17/xl-2-smoke-tests.html"/>
             <updated>2025-09-17T00:00:00+01:00</updated>
-            <id>/2025/09/17/xl-2-smoke-tests.html</id>
+            <id>https://gnugat.github.io/2025/09/17/xl-2-smoke-tests.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Quality Avenger emerges from the burning forges of Coding Standards,
   smelting the ores of Static Analysis into the moulds of Automated Testing. 🔥</p>
@@ -7295,9 +7295,9 @@ final class GetLoggedInPlayer
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 1: Dockerizing a 2005 LAMP app]]></title>
-            <link href="/2025/09/10/xl-1-dockerizing-2005-lamp-app.html"/>
+            <link href="https://gnugat.github.io/2025/09/10/xl-1-dockerizing-2005-lamp-app.html"/>
             <updated>2025-09-10T00:00:00+01:00</updated>
-            <id>/2025/09/10/xl-1-dockerizing-2005-lamp-app.html</id>
+            <id>https://gnugat.github.io/2025/09/10/xl-1-dockerizing-2005-lamp-app.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 From the abyssal depths of forgotten servers,
   Docker the Void-Walker awakens to drag ancient LAMP stack from their tombs,

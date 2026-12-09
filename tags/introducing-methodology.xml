@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[My Dotfiles]]></title>
-            <link href="/2025/08/27/my-dotfiles.html"/>
+            <link href="https://gnugat.github.io/2025/08/27/my-dotfiles.html"/>
             <updated>2025-08-27T00:00:00+01:00</updated>
-            <id>/2025/08/27/my-dotfiles.html</id>
+            <id>https://gnugat.github.io/2025/08/27/my-dotfiles.html</id>
             <content type="html"><![CDATA[<p>Through the storm of scattered settings, your <a href="https://dotfiles.github.io/">dotfiles</a>
 emerge as the lightning-born shepherds that bind chaos to your will.</p>
 
@@ -262,9 +262,9 @@ I hope this can inspire you to do something of your own!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[My Git Workflow]]></title>
-            <link href="/2025/08/20/my-git-workflow.html"/>
+            <link href="https://gnugat.github.io/2025/08/20/my-git-workflow.html"/>
             <updated>2025-08-20T00:00:00+01:00</updated>
-            <id>/2025/08/20/my-git-workflow.html</id>
+            <id>https://gnugat.github.io/2025/08/20/my-git-workflow.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>:</p>
   

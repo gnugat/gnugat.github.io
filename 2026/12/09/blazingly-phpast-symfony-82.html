@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Blazingly PHPast Symfony 8.2 - Loïc Faugeron - Technical Blog</title>
+        <meta name="description" content="Upgrading from Symfony 8.1 to 8.2, with no other changes, handles 12% more requests per second: profiling where the gains come from, in Classic and Worker Modes.">
+    <meta name="author" content="Loïc Faugeron">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="canonical" href="https://gnugat.github.io/2026/12/09/blazingly-phpast-symfony-82.html"/>
+
+    <meta property="og:site_name" content="Loïc Faugeron - Technical Blog">
+    <meta property="og:title" content="Blazingly PHPast Symfony 8.2">
+    <meta property="og:description" content="Upgrading from Symfony 8.1 to 8.2, with no other changes, handles 12% more requests per second: profiling where the gains come from, in Classic and Worker Modes.">
+    <meta property="og:url" content="https://gnugat.github.io/2026/12/09/blazingly-phpast-symfony-82.html">
+    <meta property="og:image" content="https://gnugat.github.io/images/blazingly-phpast-users-per-phase-82.png">
+    <meta property="og:locale" content="en_GB">
+        <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-09T00:00:00+00:00">
+    <meta property="article:author" content="Loïc Faugeron">
+        <meta property="article:tag" content="symfony">
+        <meta property="article:tag" content="frankenphp">
+                <link rel="alternate" href="https://gnugat.github.io/feed/atom.xml" type="application/atom+xml" title="Loïc Faugeron"/>
+    
+    <link rel="stylesheet" href="https://gnugat.github.io/css/normalize.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/skeleton.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/catppuccin-macchiato.css">
+</head>
+<body class="toc-layout">
+    <div class="container">
+        <header class="title">
+            <div class="title-banner">
+                <h1>
+                    <a href="https://gnugat.github.io/">Loïc Faugeron</a>
+                    <span class="sub-title">Technical Blog</span>
+                </h1>
+                <a class="avatar" href="https://gnugat.github.io/about">
+                    <img src="https://gnugat.github.io/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
+                </a>
+            </div>
+
+            <nav class="row site-nav">
+                <a class="button button-peach two columns" href="https://gnugat.github.io/about">About</a>
+                <a class="button button-yellow two columns" href="https://gnugat.github.io/">Articles</a>
+                <a class="button button-teal three columns" href="https://gnugat.github.io/best-articles">Best Articles</a>
+                <a class="button button-lavender two columns" href="https://gnugat.github.io/feed/atom.xml">RSS</a>
+                <a class="button button-mauve two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
+            </nav>
+        </header>
+
+        <article>
+            <header>
+                <h2>
+    Blazingly PHPast Symfony 8.2
+    <span class="sub-title">09/12/2026</span>
+</h2>
+                            <nav>
+                                                            <a class="button " href="https://gnugat.github.io/tags/symfony">symfony</a>
+                                                            <a class="button " href="https://gnugat.github.io/tags/frankenphp">frankenphp</a>
+                    </nav>
+                </header>
+
+                        <div class="row toc-row">
+            <aside class="three columns">
+                <details class="toc">
+                    <summary>Contents</summary>
+                    <nav><ul><li><a href="#classic-mode">Classic Mode</a><ul><li><a href="#booting-the-kernel">Booting the Kernel</a></li><li><a href="#frameworkbundle-split">FrameworkBundle Split</a></li><li><a href="#resolving-env-vars">Resolving ENVVARs</a></li><li><a href="#compiled-eventdispatcher">Compiled EventDispatcher</a></li></ul></li><li><a href="#worker-mode">Worker Mode</a><ul><li><a href="#garbage-collection-in-the-runner">Garbage Collection in the Runner</a></li><li><a href="#matched-route-log">Matched Route Log</a></li><li><a href="#error-handler-loggers">ErrorHandler Loggers</a></li><li><a href="#controller-attributes">Controller Attributes</a></li><li><a href="#request-bags">Request Bags</a></li></ul></li><li><a href="#results">Results</a></li><li><a href="#serializer">What About the Serializer?</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+                </details>
+            </aside>
+            <div class="nine columns post-content">
+                <p>In <a href="/2026/11/06/blazingly-phpast-symfony-81.html">Blazingly PHPast Symfony 8.1</a>,
+we submited an idiomatic Symfony app to a challenge where we try to handle as many users as possible,
+on a "cheap" $12 server (1 VCPU, 2 GB RAM, SQLite database).</p>
+
+<p>Our app uses Symfony 8.1, Doctrine DBAL (the ORM wasn't necessary, and slowed us down),
+and FrankenPHP (with both worker mode, and classic mode which is equivalent to PHP-FPM).</p>
+
+<p>We've profiled the app so thoroughly that the OPcodes started doing curtseys just in case we were peeking.</p>
+
+<p>Turns out ~50% of the CPU is spent in:</p>
+
+<ul>
+<li>Linux (27%: network, system calls)</li>
+<li>Go (15%: Caddy's HTTP server, Go's runtime)</li>
+<li>SQLite (12%: our SQL queries)</li>
+</ul>
+
+<p>The remaining ~50% is PHP which In Classic Mode,
+apart from the fact that we rebuild the Kernel for each request,
+is mostly taken by the framwework:</p>
+
+<ul>
+<li>13.5% in creating the DBAL Connection service
+
+<ul>
+<li>7.1% being DoctrineBundle registering the DBAL types</li>
+</ul></li>
+<li>9.9% in <a href="#booting-the-kernel">booting the kernel</a></li>
+<li>6.9% in <a href="#resolving-env-vars">resolving <code>%env()%</code></a></li>
+<li>1.3% in <a href="#compiled-eventdispatcher">creating the EventDispatcher</a></li>
+</ul>
+
+<p>Same story in Worker Mode, but in slightly different parts:</p>
+
+<ul>
+<li>12.4% in the <a href="#garbage-collection-in-the-runner">worker loop</a>
+(<code>gc_collect_cycles()</code> after every request and FrankenPHP setting up superglobals)</li>
+<li>10.9% in <a href="#matched-route-log">routing</a>, security and listeners
+(e.g. the <a href="#error-handler-loggers">ErrorHandler's loggers</a>, the <a href="#controller-attributes">controller attributes</a>)</li>
+<li>6.0% in <a href="#request-bags">Request</a> / Response</li>
+<li>5.5% in controller and argument resolving</li>
+<li>2.4% in service resets</li>
+</ul>
+
+<p>I've upgraded the app to Symfony 8.2 with no extra change / optimisations,
+re-submitted it and it got scored with 500 more handled users (from 18.5k to 19k)!</p>
+
+<p>In this article we'll walk through the different improvements,
+and at the end we'll look at what's left to optimise.</p>
+
+<blockquote>
+  <p><strong>TL;DR</strong>:<br>
+  <br>
+  Upgrading from Symfony 8.1.11 to 8.2.0, with no other changes:<br>
+  <br>
+  - <em>Classic</em>: 166 to 187 req/s (+12.7%)<br>
+  - <em>Worker</em>: 618 to 693 req/s (+12.1%)<br>
+  <br>
+  <img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), then 5,750 with Symfony 8.2; Classic Mode from 250 to 1,500, then 1,750" src="/images/blazingly-phpast-users-per-phase-82.png" width="100%" /></p>
+</blockquote>
+
+<ul>
+<li><a href="#classic-mode">Classic Mode</a>:
+
+<ul>
+<li><a href="#booting-the-kernel">Booting the Kernel</a>: No more <code>SodiumVault</code> when there are no secrets</li>
+<li><a href="#frameworkbundle-split">FrameworkBundle Split</a>: One bundle per component, instantiated on demand</li>
+<li><a href="#resolving-env-vars">Resolving ENVVARs</a>: Runtime mode resolved lazily</li>
+<li><a href="#compiled-eventdispatcher">Compiled EventDispatcher</a>: Listeners as an array, not closures</li>
+</ul></li>
+<li><a href="#worker-mode">Worker Mode</a>:
+
+<ul>
+<li><a href="#garbage-collection-in-the-runner">Garbage Collection in the Runner</a>: Only when the root buffer is half full</li>
+<li><a href="#matched-route-log">Matched Route Log</a>: No more <code>Request::getUri()</code> for a discarded message</li>
+<li><a href="#error-handler-loggers">ErrorHandler Loggers</a>: Filtered once per worker, not per request</li>
+<li><a href="#controller-attributes">Controller Attributes</a>: Cached instead of read with Reflection</li>
+<li><a href="#request-bags">Request Bags</a>: Set without Reflection</li>
+</ul></li>
+<li><a href="#results">Results</a>: +12% in both modes</li>
+<li><a href="#serializer">What About the Serializer?</a>: A third faster</li>
+<li><a href="#conclusion">Conclusion</a>: What's left to optimise</li>
+</ul>
+
+<h2 id="classic-mode">Classic Mode</h2>
+
+<p>In Classic Mode the kernel is rebuilt for every request,
+so most of 8.2's gains there come from creating and booting it faster.</p>
+
+<h3 id="booting-the-kernel">Booting the Kernel</h3>
+
+<blockquote>
+  <p>Nobody expects the... <em>check notes...</em> <code>SodiumVault</code>?</p>
+</blockquote>
+
+<p>To measure it on our app, I've profiled Classic Mode with Excimer,
+with the same setup as the <a href="/2026/11/06/blazingly-phpast-symfony-81.html#conclusion">previous article's profiles</a>
+(throttled to a quarter of a core, 750 users),
+and booting the kernel got almost twice as fast:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>Kernel::preBoot()</code> reading the trusted hosts, proxies</td>
+  <td align="right">3.6% (47 µs)</td>
+  <td align="right">1.2% (14 µs)</td>
+</tr>
+<tr>
+  <td><code>initializeBundles()</code></td>
+  <td align="right">0.9% (11 µs)</td>
+  <td align="right">0.9% (10 µs)</td>
+</tr>
+<tr>
+  <td><code>initializeContainer()</code></td>
+  <td align="right">0.8% (11 µs)</td>
+  <td align="right">1.1% (12 µs)</td>
+</tr>
+<tr>
+  <td><code>FrameworkBundle::boot()</code></td>
+  <td align="right">2.8% (37 µs)</td>
+  <td align="right">2.3% (27 µs)</td>
+</tr>
+<tr>
+  <td><code>getHttpKernel()</code> (incl. the EventDispatcher)</td>
+  <td align="right">2.5% (33 µs)</td>
+  <td align="right">0.9% (11 µs)</td>
+</tr>
+<tr>
+  <td>the rest</td>
+  <td align="right">0.7% (~9 µs)</td>
+  <td align="right">0.4% (~5 µs)</td>
+</tr>
+<tr>
+  <td><strong>Total</strong></td>
+  <td align="right"><strong>11.3% (147 µs)</strong></td>
+  <td align="right"><strong>6.7% (79 µs)</strong></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: The µs are inflated by the profiler and the throttling,
+  so compare them with each other, not with the request times of the Results section.</p>
+</blockquote>
+
+<p>Leaving the <a href="#compiled-eventdispatcher">EventDispatcher</a> aside, we can see that <code>Kernel::preBoot()</code> gains the most,
+and this comes from the following section:</p>
+
+<pre><code class="php">        // %env(default::SYMFONY_TRUSTED_HOSTS)%
+        if ($container-&gt;hasParameter('kernel.trusted_hosts') &amp;&amp; $trustedHosts = $container-&gt;getParameter('kernel.trusted_hosts')) {
+            Request::setTrustedHosts(/* ... */);
+        }
+
+        // %env(default::SYMFONY_TRUSTED_PROXIES)%
+        if ($container-&gt;hasParameter('kernel.trusted_proxies') &amp;&amp; $container-&gt;hasParameter('kernel.trusted_headers') &amp;&amp; $trustedProxies = $container-&gt;getParameter('kernel.trusted_proxies')) {
+            // ...
+        }
+</code></pre>
+
+<p>In 8.1 when we try to read the first ENVVAR that isn't set,
+we look for it in the EnvVarLoaders,
+which ends up instantiating some dependencies including <code>SodiumVault</code> for the Secrets Vault
+(even for apps that have no <code>config/secrets</code> directory, like ours):</p>
+
+<pre><code class="php">// Symfony 8.1, compiled container
+return $container-&gt;privates['container.env_var_processor'] = new EnvVarProcessor($container, new RewindableGenerator(function () use ($container) {
+    yield 0 =&gt; ($container-&gt;privates['secrets.env_var_loader'] ?? $container-&gt;load('getSecrets_EnvVarLoaderService'));
+}, 1));
+</code></pre>
+
+<p>Symfony 8.2 only registers the vault's loader when its directory exists:</p>
+
+<pre><code class="php">// Symfony 8.2, compiled container
+return $container-&gt;privates['container.env_var_processor'] = new EnvVarProcessor($container, new RewindableGenerator(fn () =&gt; new \EmptyIterator(), 0));
+</code></pre>
+
+<blockquote>
+  <p><em>Note</em>: Stuck on Symfony 8.1 and not using secrets? Disable the vault:</p>
+
+<pre><code class="yaml">framework:
+    secrets:
+        enabled: false
+</code></pre>
+</blockquote>
+
+<p>Symfony 8.2 also no longer throws (and catches) an <code>EnvNotFoundException</code> for missing env vars with a default:
+it now checks whether the env var is defined first.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/66324">PR #66324 [FrameworkBundle] Register the secrets env var loader only when a vault directory exists</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67176">PR #67176 [DependencyInjection] Resolve undefined env vars that have a default without throwing an exception</a></p>
+</blockquote>
+
+<p>To tell the two apart, here's the <code>%env()%</code> part of booting:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>preBoot()</code>: creating the secrets vault</td>
+  <td align="right">1.5% (19 µs)</td>
+  <td align="right">0%</td>
+</tr>
+<tr>
+  <td><code>preBoot()</code>: reading the env vars</td>
+  <td align="right">2.1% (27 µs)</td>
+  <td align="right">1.2% (14 µs)</td>
+</tr>
+<tr>
+  <td><code>FrameworkBundle::boot()</code>: reading the env vars</td>
+  <td align="right">0.9% (11 µs)</td>
+  <td align="right">0.6% (8 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: The vault is only created once per kernel, on the first missing env var,
+  so only <code>kernel.trusted_hosts</code> pays for it.
+  The other reads only save the exception.</p>
+</blockquote>
+
+<h3 id="frameworkbundle-split">FrameworkBundle Split</h3>
+
+<blockquote>
+  <p>What has FrameworkBundle ever done for us?</p>
+</blockquote>
+
+<p>In the past I've been arguing in favour of a <a href="/2015/12/23/symfony-micro-framework.html">leaner FrameworkBundle</a>,
+but "less dependencies = more performance" hasn't been true since PHP 7.4 and Symfony 4.4,
+when Class Preloading was introduced.</p>
+
+<p>Yet in 8.2 the FrameworkBundle has moved many Component configuration and services into their own bundles:</p>
+
+<ul>
+<li><code>ConsoleBundle</code> (this one since 8.1)</li>
+<li><code>ServicesBundle</code> (also 8.1!)</li>
+<li><code>RouterBundle</code></li>
+<li><code>SerializerBundle</code></li>
+<li>...</li>
+</ul>
+
+<p>These get registered automatically, there's nothing to change in <code>config/bundles.php</code>:
+FrameworkBundle declares them with the new <code>#[RequiredBundle]</code> attribute,
+and skips the ones whose component isn't installed:</p>
+
+<pre><code class="php">#[RequiredBundle(ServicesBundle::class)]
+#[RequiredBundle(RouterBundle::class)]
+#[RequiredBundle(CacheBundle::class)]
+#[RequiredBundle(ConsoleBundle::class, ignoreOnInvalid: true)]
+#[RequiredBundle(SerializerBundle::class, ignoreOnInvalid: true)]
+// ... 33 in total
+class FrameworkBundle extends Bundle
+</code></pre>
+
+<p>The point is to have each component ship its own wiring:
+previously a new feature meant a patch in both the component and FrameworkBundle,
+and <code>FrameworkExtension</code> had grown to 4,007 lines (plus 3,207 for its <code>Configuration</code>)!</p>
+
+<p>This makes the life of maintainers (and contributors) easier,
+but does it help make the app faster? Let's check:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bundles registered</td>
+  <td align="right">5</td>
+  <td align="right">11</td>
+</tr>
+<tr>
+  <td>Container factory files</td>
+  <td align="right">158</td>
+  <td align="right">178</td>
+</tr>
+<tr>
+  <td>Preloaded classes</td>
+  <td align="right">161</td>
+  <td align="right">178</td>
+</tr>
+<tr>
+  <td>Files included per request</td>
+  <td align="right">304</td>
+  <td align="right">302</td>
+</tr>
+<tr>
+  <td>Classes declared per request</td>
+  <td align="right">200</td>
+  <td align="right">199</td>
+</tr>
+<tr>
+  <td>Services created per request</td>
+  <td align="right">38</td>
+  <td align="right">37</td>
+</tr>
+</tbody>
+</table>
+
+<p>In the case of our application, we still use the components whose configuration moved out,
+so we get the same services, and the container even got a bit bigger.</p>
+
+<p>The split makes things leaner for apps that can do without FrameworkBundle
+(e.g. a console app with only <code>ConsoleBundle</code>), which isn't our case.</p>
+
+<p>In 8.1, while the kernel cached the list of bundles it still instantiated all of them,
+which could have meant that doubling the number of bundles (from 5 to 11) would make the booting slower:</p>
+
+<pre><code class="php">// Symfony 8.1, var/cache/prod/App_KernelProdContainer.bundles.php
+return [
+    'ServicesBundle' =&gt; new \Symfony\Component\DependencyInjection\Kernel\ServicesBundle(),
+    'ConsoleBundle' =&gt; new \Symfony\Component\Console\ConsoleBundle(),
+    'FrameworkBundle' =&gt; new \Symfony\Bundle\FrameworkBundle\FrameworkBundle(),
+    'DoctrineBundle' =&gt; new \Doctrine\Bundle\DoctrineBundle\DoctrineBundle(),
+    'SecurityBundle' =&gt; new \Symfony\Bundle\SecurityBundle\SecurityBundle(),
+];
+</code></pre>
+
+<p>In 8.2 it only instantiates the ones that have something to do at boot
+(FrameworkBundle and DoctrineBundle here), the others are only listed by class name:</p>
+
+<pre><code class="php">// Symfony 8.2, var/cache/prod/App_KernelProdContainer.bundles.php
+return [[
+    // These don't use boot(), shutdown(), etc...
+    // But they do help build the container on cache warmup
+    'ServicesBundle' =&gt; 'Symfony\\Component\\DependencyInjection\\Kernel\\ServicesBundle',
+    'ConsoleBundle' =&gt; 'Symfony\\Component\\Console\\ConsoleBundle',
+    'RouterBundle' =&gt; 'Symfony\\Component\\Routing\\RouterBundle',
+    // ...
+], [
+    'FrameworkBundle' =&gt; new \Symfony\Bundle\FrameworkBundle\FrameworkBundle(),
+    'DoctrineBundle' =&gt; new \Doctrine\Bundle\DoctrineBundle\DoctrineBundle(),
+]];
+</code></pre>
+
+<p>And this ends up giving us a small potato boost of 1 µs
+(profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>):</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bundles instantiated per boot</td>
+  <td align="right">5</td>
+  <td align="right">2</td>
+</tr>
+<tr>
+  <td><code>initializeBundles()</code></td>
+  <td align="right">0.9% (11 µs)</td>
+  <td align="right">0.9% (10 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-1-http-less-symfony-applications">New in Symfony 8.1: HTTP-Less Symfony Applications</a><br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-one-bundle-per-component">New in Symfony 8.2: One Bundle per Component</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/63880">PR #63880 [DependencyInjection] Add #[RequiredBundle], ServicesBundle and ConsoleBundle</a> (8.1)<br>
+  - <a href="https://github.com/symfony/symfony/pull/65948">PR #65948 [FrameworkBundle] Move every configuration section to a bundle shipped by its own component</a> (8.2)<br>
+  - <a href="https://github.com/symfony/symfony/pull/65925">PR #65925 [DependencyInjection][HttpKernel] Instantiate on demand the bundles that have nothing to do at boot time</a> (8.2)</p>
+</blockquote>
+
+<h3 id="resolving-env-vars">Resolving ENVVARs</h3>
+
+<blockquote>
+  <p>And now for something completely deferred.</p>
+</blockquote>
+
+<p>In 8.1 the following ENVVAR gets resolved on every request in Classic Mode:</p>
+
+<pre><code class="php">new DebugHandlersListener(null, $container-&gt;getEnv('bool:default::key:web:default:kernel.runtime_mode:'));
+</code></pre>
+
+<blockquote>
+  <p><em>Note</em>: <code>DebugHandlersListener</code> is the ErrorHandler that's required for all environments,
+  including prod (it's not a dev tool despite what its name may suggest).</p>
+</blockquote>
+
+<p>Suprisignly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>),
+mainly because it chains quite a few EnvVarProcessors:</p>
+
+<ul>
+<li><code>bool:</code>: input (the rest of the string) is cast as boolean (ENVVARs are string)</li>
+<li><code>default::</code>: fallback to <code>null</code></li>
+<li><code>key</code>: input is an array and we grab the value for the <code>web</code> key from it</li>
+<li><code>default:kernel.runtime_mode:</code>: fallback to container parameter <code>kernel.runtime_mode</code></li>
+</ul>
+
+<p>Think that's the end of it? Non, non, non, since no ENVVAR name is provided,
+we always use the parameter <code>kernel.runtime_mode</code> which is defined in <code>KernelTrait</code> as <code>%env(query_string:default:container.runtime_mode:APP_RUNTIME_MODE)%</code>:</p>
+
+<ul>
+<li><code>query_string</code>: input is a URL query parameter (e.g. <code>web=1&amp;worker=1</code>),
+and is transformed as an array (e.g. <code>['web' =&gt; '1', 'worker' =&gt; '1']</code>)</li>
+<li><code>default:container.runtime_mode:</code>: fallback to container parameter <code>container.runtime_mode</code></li>
+<li><code>APP_RUNTIME_MODE</code>: the ENVVAR that's set by <code>symfony/runtime</code></li>
+</ul>
+
+<p>But this is only necessary in <strong>console events</strong>!</p>
+
+<p>In 8.2 this was wrapped in a closure to make it lazy loaded,
+so it's no longer called on each request:</p>
+
+<pre><code>new DebugHandlersListener(null, fn () =&gt; $container-&gt;getEnv('bool:default::key:web:default:kernel.runtime_mode:'));
+</code></pre>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-performance-improvements">New in Symfony 8.2: Performance Improvements</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66367">PR #66367 [FrameworkBundle][HttpKernel] Skip resolving the runtime mode on web requests</a></p>
+</blockquote>
+
+<h3 id="compiled-eventdispatcher">Compiled EventDispatcher</h3>
+
+<blockquote>
+  <p>Listen very carefully, I shall compile this only once.</p>
+</blockquote>
+
+<p>In Symfony 8.1 the container calls <code>addListener()</code> on the dispatcher for ALL event listeners,
+which is a disadvantage in Classic Mode, because each request doesn't necessarily dispatch ALL the events:</p>
+
+<pre><code class="php">$instance = new EventDispatcher();
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['debug.debug_handlers_listener'] ??= new DebugHandlersListener(null, $container-&gt;getEnv('bool:default::key:web:default:kernel.runtime_mode:'))), 'configure'], 2048);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['validate_request_listener'] ??= new ValidateRequestListener()), 'onKernelRequest'], 256);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['doctrine.dbal.idle_connection_listener'] ?? self::getDoctrine_Dbal_IdleConnectionListenerService($container)), 'onKernelRequest'], 192);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['locale_listener'] ?? self::getLocaleListenerService($container)), 'setDefaultLocale'], 100);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['router_listener'] ?? self::getRouterListenerService($container)), 'onKernelRequest'], 32);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['locale_listener'] ?? self::getLocaleListenerService($container)), 'onKernelRequest'], 16);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['security.firewall'] ?? self::getSecurity_FirewallService($container)), 'configureLogoutUrlGenerator'], 8);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['security.firewall'] ?? self::getSecurity_FirewallService($container)), 'onKernelRequest'], 8);
+// ... 36 listeners in our app, plus 6 for the firewall's dispatcher
+</code></pre>
+
+<p>In Symfony 8,.2 the container now will create an array of events mapped to their listeners:</p>
+
+<pre><code class="php">$container-&gt;services['event_dispatcher'] = new CompiledEventDispatcher([
+    'kernel.request' =&gt; [
+        2048 =&gt; [['debug.debug_handlers_listener', 'configure']],
+        256 =&gt; [['validate_request_listener', 'onKernelRequest']],
+        192 =&gt; [['doctrine.dbal.idle_connection_listener', 'onKernelRequest']],
+        100 =&gt; [['locale_listener', 'setDefaultLocale']],
+        32 =&gt; [['router_listener', 'onKernelRequest']],
+        16 =&gt; [['locale_listener', 'onKernelRequest']],
+        8 =&gt; [['security.firewall', 'configureLogoutUrlGenerator'], ['security.firewall', 'onKernelRequest']],
+    ],
+    // ...
+], new ServiceLocator(/* ... */));
+</code></pre>
+
+<p>Since the array is not using dynamic things like closures (as it was in 8.1),
+it can be kept in shared memory with OPCache.</p>
+
+<p>They are still instantiated lazily, but this time using the ServiceLocator.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-compiled-event-dispatcher">New in Symfony 8.2: Compiled Event Dispatcher</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66122">PR #66122 [EventDispatcher] Add CompiledEventDispatcher</a></p>
+</blockquote>
+
+<p>Profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Creating the EventDispatcher</td>
+  <td align="right">1.5% (19 µs)</td>
+  <td align="right">0.1% (2 µs)</td>
+</tr>
+<tr>
+  <td><strong>All of PHP</strong></td>
+  <td align="right"><strong>1,298 µs</strong></td>
+  <td align="right"><strong>1,187 µs</strong></td>
+</tr>
+</tbody>
+</table>
+
+<p>In Worker Mode the dispatcher is created once per worker, so it makes no difference there.</p>
+
+<blockquote>
+  <p><em>Note</em>: <code>addListener()</code>, <code>addSubscriber()</code>, <code>removeListener()</code> and <code>removeSubscriber()</code>
+  are deprecated on the <code>CompiledEventDispatcher</code>:
+  listeners should be declared in the container,
+  or added to the new <code>ScopedEventDispatcher</code> that wraps it.<br>
+  <br>
+  Autowiring <code>Symfony\Component\EventDispatcher\EventDispatcherInterface</code> is deprecated too,
+  use <code>Symfony\Contracts\EventDispatcher\EventDispatcherInterface</code> if you only dispatch events.</p>
+</blockquote>
+
+<h2 id="worker-mode">Worker Mode</h2>
+
+<p>In Worker Mode the kernel and the dispatcher are only created once per worker,
+so the gains come from what runs on every request: the worker loop, the listeners and the Request.</p>
+
+<h3 id="garbage-collection-in-the-runner">Garbage Collection in the Runner</h3>
+
+<blockquote>
+  <p><a href="https://www.youtube.com/watch?v=A8b7HFUXPqk&amp;pp=ygUUbmFub3dhciBoZWxsbyB3b3JsZCA%3D">Garbage CollectooooooooOOOOOOOOOoooooooor (fix metal=true)</a></p>
+</blockquote>
+
+<p>Finally a section that benefits Worker Mode!</p>
+
+<p>To understand it we need to know a bit more about how PHP manages memory,
+more specifically how each value is assigned a "refcount" that tells PHP how many places are pointing at it:</p>
+
+<pre><code class="php">$blackadderPlan = new Cunning(); // refcount = 1
+$baldrickPlan = $blackadderPlan; // refcount = 2
+$baldrickPlan-&gt;backup = $baldrickPlan; // refcount = 3, a cycle
+unset($blackadderPlan); // refcount = 2
+$baldrickPlan = null; // refcount = 1, unreachable so cannot be freed (without the GC)
+</code></pre>
+
+<p>Once the refcount gets to 0 PHP can free memory without having to wait for the garbage collector,
+but if it goes down without reaching 0, PHP can't tell whether the value is still in use,
+or only kept alive by a reference cycle (e.g. an object pointing to itself).</p>
+
+<p>So PHP stores these values in a "root buffer", and once it holds 10,001 of them (the threshold), the GC runs automatically.
+If that run frees fewer than 100 cycles, PHP raises the threshold by 10,000 (up to 1,000,000,000),
+so apps that create few cycles end up triggering it less and less often.</p>
+
+<p>In 8.1 <code>FrankenPhpWorkerRunner::run()</code> manually calls <code>gc_collect_cycles()</code> after every request,
+so that PHP doesn't trigger it in the middle of one.</p>
+
+<p>But we've seen in the <a href="/2026/11/06/blazingly-phpast-symfony-81.html#memory-leaks">previous article</a>
+that our app frees <code>0</code> cycles, so all these collections are wasted work.</p>
+
+<p>In 8.2 it only collects when the root buffer is at least half full:</p>
+
+<pre><code class="php">        $loops = 0;
+        do {
+            $ret = frankenphp_handle_request($handler);
+
+            // ...
+
+            // Symfony 8.1
+            // gc_collect_cycles();
+
+            // Symfony 8.2:
+            if (($gc = gc_status())['roots'] &gt;= $gc['threshold'] / 2) {
+                gc_collect_cycles();
+            }
+        } while ($ret &amp;&amp; (0 &gt;= $this-&gt;loopMax || ++$loops &lt; $this-&gt;loopMax));
+</code></pre>
+
+<p>To measure it, I've profiled Worker Mode the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>.</p>
+
+<p><code>gc_collect_cycles()</code> is called by <code>FrankenPhpWorkerRunner::run()</code> itself, outside of the request handler,
+so that function's own time is the GC plus FrankenPHP's C code that hands each request over to PHP:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>FrankenPhpWorkerRunner::run()</code> itself</td>
+  <td align="right">72 µs</td>
+  <td align="right">11 µs</td>
+</tr>
+<tr>
+  <td>The request handler (unchanged)</td>
+  <td align="right">73 µs</td>
+  <td align="right">76 µs</td>
+</tr>
+<tr>
+  <td><strong>All of PHP</strong></td>
+  <td align="right"><strong>668 µs</strong></td>
+  <td align="right"><strong>558 µs</strong></td>
+</tr>
+</tbody>
+</table>
+
+<p>In our app the root buffer never goes above 69 roots,
+so skipping the collections saves 61 µs per request,
+about 9% of PHP's time in Worker Mode.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67006">PR #67006 [Runtime] Collect garbage cycles in <code>FrankenPhpWorkerRunner</code> only when needed</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66883">PR #66883 [HttpKernel] Release the services of the container when the kernel shuts down</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67179">PR #67179 [FrameworkBundle][HttpKernel] Collect garbage cycles in the callers of <code>Kernel::shutdown()</code></a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67005">PR #67005 [DependencyInjection] Reset the container when the kernel shuts down</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67253">PR #67253 [DependencyInjection][EventDispatcher][Serializer] Break the reference cycles of the event dispatcher and the serializers when the kernel shuts down</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67160">PR #67160 [DependencyInjection][HttpKernel] Collect garbage cycles in <code>KernelTestCase</code> and <code>KernelBrowser</code> only when needed</a></p>
+</blockquote>
+
+<h3 id="matched-route-log">Matched Route Log</h3>
+
+<blockquote>
+  <p><strong>Blackadder</strong>: Baldrick, where's the log message?<br>
+  <strong>Baldrick</strong>: I put it in the fire, sir.</p>
+</blockquote>
+
+<p>In 8.1, before matching the route, <code>RouterListener</code> fills the <code>RequestContext</code> with the parts of the request's URI
+(scheme, host, port, base URL, path, query string),
+and once the route is matched it logs it as follows:</p>
+
+<pre><code class="php">// Symfony 8.1, RouterListener::onKernelRequest()
+$this-&gt;logger?-&gt;info('Matched route "{route}".', [
+    'route' =&gt; $parameters['_route'] ?? 'n/a',
+    'route_parameters' =&gt; $parameters,
+    'request_uri' =&gt; $request-&gt;getUri(),
+    'method' =&gt; $request-&gt;getMethod(),
+]);
+</code></pre>
+
+<p>If we look at <code>request_uri</code> more closely,
+we'll see that <code>getUri()</code> works out all of these parts again, from the <code>Request</code>.</p>
+
+<p>It's fixed in 8.2, by reusing the <code>RequestContext</code>:</p>
+
+<pre><code class="php">// Symfony 8.2
+$this-&gt;logger?-&gt;info('Matched route "{route}".', [
+    'route' =&gt; $parameters['_route'] ?? 'n/a',
+    'route_parameters' =&gt; $parameters,
+    'request_uri' =&gt; $this-&gt;getRequestUri($request),
+    'method' =&gt; $request-&gt;getMethod(),
+]);
+</code></pre>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Building the URI of the matched route log</td>
+  <td align="right">0.9% (6 µs)</td>
+  <td align="right">0.2% (1 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67181">PR #67181 [HttpKernel] Build the URI logged for the matched route from the request context</a></p>
+</blockquote>
+
+<h3 id="error-handler-loggers">ErrorHandler Loggers</h3>
+
+<blockquote>
+  <p>It's really hard to find a new blockquote for each section!</p>
+</blockquote>
+
+<p>Symfony's ErrorHandler will log errors, and can also be configured to turn the error into an exception,
+but if that exception isn't caught then the kernel will render an error page and re-log the error.</p>
+
+<p>That's a problem, we don't want to log the same error twice, so to avoid that
+<code>DebugHandlersListener</code> removes the ErrorHandler's loggers for errors that get turned into exception :smart: .</p>
+
+<p>But Kernel Event Listeners like <code>DebugHandlersListener</code> are run on EVERY requests,
+and in 8.1 with worker mode it run unecessarily that ErrorHandler removal block:</p>
+
+<pre><code class="php">// Symfony 8.1, DebugHandlersListener::configure()
+if ($handler instanceof ErrorHandler) {
+    $handler-&gt;setExceptionHandler($this-&gt;exceptionHandler);
+    if (null !== $hasRun) {
+        $throwAt = $handler-&gt;throwAt(0) | \E_ERROR | \E_CORE_ERROR | \E_COMPILE_ERROR | \E_USER_ERROR | \E_RECOVERABLE_ERROR | \E_PARSE;
+        $loggers = [];
+
+        foreach ($handler-&gt;setLoggers([]) as $type =&gt; $log) {
+            if ($type &amp; $throwAt) {
+                $loggers[$type] = [null, $log[1]];
+            }
+        }
+
+        $handler-&gt;setLoggers($loggers);
+    }
+}
+</code></pre>
+
+<p>In 8.2, the listener remembers which ErrorHandler it has already handled, and skips removing the loggers when it's the same one:</p>
+
+<pre><code class="php">// Symfony 8.2
+if (null !== $hasRun &amp;&amp; $handler !== $this-&gt;configuredErrorHandler?-&gt;get()) {
+    $this-&gt;configuredErrorHandler = \WeakReference::create($handler);
+    // ... same as before
+}
+</code></pre>
+
+<p>Seems like a small optimisation, but surprisingly it has some impact:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>DebugHandlersListener</code></td>
+  <td align="right">2.3% (16 µs)</td>
+  <td align="right">1.0% (5 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67156">PR #67156 [HttpKernel] Filter the loggers of the error handler once instead of on every main request</a></p>
+</blockquote>
+
+<h3 id="controller-attributes">Controller Attributes</h3>
+
+<blockquote>
+  <p>Reflection, on every request, re-instantiating attributes over and over again? It's an omnishambles.</p>
+</blockquote>
+
+<p><code>ControllerAttributesListener</code> listens to <code>kernel.controller</code> (so called on every requests),
+and dispatches a dedicated event for each of the controller's attributes (<code>#[IsGranted]</code>, <code>#[Cache]</code>, etc),
+so that their listeners can act on them.</p>
+
+<p>But to do so, it needs to read them first.</p>
+
+<p>In 8.1 this was done using Reflection, by instantiating all attributes:</p>
+
+<pre><code class="php">// Symfony 8.1, ControllerEvent::getAttributes()
+$class = match (true) {
+    \is_array($this-&gt;controller) &amp;&amp; method_exists(...$this-&gt;controller) =&gt; new \ReflectionClass($this-&gt;controller[0]),
+    // ...
+};
+$attributes = [];
+
+foreach (array_merge($class?-&gt;getAttributes() ?? [], $this-&gt;controllerReflector-&gt;getAttributes()) as $attribute) {
+    if (class_exists($attribute-&gt;getName())) {
+        $attributes[] = $attribute-&gt;newInstance();
+    }
+}
+</code></pre>
+
+<p>In 8.2 during the first request the listener caches the attributes in a static array,
+and clones them for the following requests (listeners are allowed to change them):</p>
+
+<pre><code class="php">// Symfony 8.2, ControllerAttributesListener::getAttributes()
+$attributes = [];
+foreach (self::$attributesCache[$key] ??= $event-&gt;getAttributes('*') as $attribute) {
+    $attributes[] = clone $attribute;
+}
+</code></pre>
+
+<table>
+<thead>
+<tr>
+  <th><code>ControllerAttributesListener</code>, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Worker Mode</td>
+  <td align="right">3.3% (22 µs)</td>
+  <td align="right">2.4% (13 µs)</td>
+</tr>
+<tr>
+  <td>Classic Mode</td>
+  <td align="right">2.8% (36 µs)</td>
+  <td align="right">4.1% (48 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<p>We can note that in Classic Mode building that cache (about 5 µs) is a waste (we rebuild it on every requests).</p>
+
+<p>Don't panic! The other 7 µs or so aren't a slowdown of existing code:
+they're the cost of a new 8.2 feature, <a href="https://symfony.com/blog/new-in-symfony-8-2-recovering-from-controller-attribute-failures"><code>#[RecoverableAttribute]</code></a>, which the listener now supports.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67186">PR #67186 [HttpKernel] Cache the attributes and argument metadata of controllers</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67218">PR #67218 [HttpKernel] Share the cached metadata of controllers between instances</a></p>
+</blockquote>
+
+<h3 id="request-bags">Request Bags</h3>
+
+<blockquote>
+  <p>Reflection: mostly harmless.</p>
+</blockquote>
+
+<p>Since 8.1, writing directly to the bags of a <code>Request</code> (<code>$request-&gt;query = ...</code>) triggers a deprecation,
+through a property hook:</p>
+
+<pre><code class="php">// Symfony 8.1
+public InputBag $query {
+    set {
+        trigger_deprecation('symfony/http-foundation', '8.1', 'Directly setting property "query" of "%s" is deprecated; pass query parameters as a constructor argument or call "initialize()" instead.', static::class);
+
+        $this-&gt;query = $value;
+    }
+}
+// ... same for the 6 other bags
+</code></pre>
+
+<p>But <code>Request::initialize()</code> needs to set the bags without triggering its own deprecation,
+so it went through Reflection, as <code>setRawValue()</code> writes a property without calling its hook:</p>
+
+<pre><code class="php">// Symfony 8.1
+public function initialize(array $query = [], /* ... */): void
+{
+    self::setProperty($this, 'request', new InputBag($request));
+    self::setProperty($this, 'query', new InputBag($query));
+    // ... 5 more bags
+}
+
+private static function setProperty(self $request, string $name, mixed $value): void
+{
+    static $cache;
+
+    $r = $cache[$name] ??= new \ReflectionProperty(self::class, $name);
+
+    $r-&gt;setRawValue($request, $value);
+}
+</code></pre>
+
+<p>In 8.2, <code>initialize()</code> assigns them directly, and raises a static flag that tells the hooks to skip the deprecation:</p>
+
+<pre><code class="php">// Symfony 8.2
+self::$writingBags = true;
+try {
+    $this-&gt;request = new InputBag($request);
+    $this-&gt;query = new InputBag($query);
+    // ... 5 more bags
+} finally {
+    self::$writingBags = false;
+}
+</code></pre>
+
+<p>And it's the little things like that, which make the little boosts:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>Request::createFromGlobals()</code></td>
+  <td align="right">3.4% (23 µs)</td>
+  <td align="right">3.1% (17 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67172">PR #67172 [HttpFoundation] Set the bags of requests and responses without reflection</a></p>
+</blockquote>
+
+<h2 id="results">Results</h2>
+
+<p>Same setup as <a href="/2026/11/06/blazingly-phpast-symfony-81.html#results-p3">the previous article</a>:
+throttled to a quarter of a core (<code>--cpus=0.25</code>, 2 GB of RAM),
+with an Overload Test (saturated, 3 min), taking turns between the two versions:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Classic</td>
+  <td align="right">166 req/s (161, 170)</td>
+  <td align="right">187 req/s (187, 186)</td>
+  <td align="right">+12.7%</td>
+</tr>
+<tr>
+  <td>Worker</td>
+  <td align="right">618 req/s (642, 604, 608)</td>
+  <td align="right">693 req/s (722, 683, 674)</td>
+  <td align="right">+12.1%</td>
+</tr>
+</tbody>
+</table>
+
+<p>That's a time per request of:</p>
+
+<ul>
+<li><strong>Classic: 5.35 ms (-0.67 ms)</strong>, from 6.02 ms</li>
+<li><strong>Worker: 1.44 ms (-0.18 ms)</strong>, from 1.62 ms</li>
+</ul>
+
+<p>And in users handled (steps of 250 users, 5 min hold, p95 under 500 ms):</p>
+
+<table>
+<thead>
+<tr>
+  <th>Throttled locally</th>
+  <th align="right">Classic Mode</th>
+  <th align="right">Worker Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Symfony 8.1.11</td>
+  <td align="right">1,250 users</td>
+  <td align="right">5,000 users</td>
+</tr>
+<tr>
+  <td>Symfony 8.2.0</td>
+  <td align="right">1,500 users</td>
+  <td align="right">5,500 users</td>
+</tr>
+</tbody>
+</table>
+
+<p>That's one more step of 250 users in Classic Mode (+20%), and two in Worker Mode (+10%).</p>
+
+<blockquote>
+  <p><em>Note</em>: 8.1 handled one step less than in the previous article (1,500 and 5,250 users),
+  so the TL;DR chart adds these steps on top of the previous article's numbers.</p>
+</blockquote>
+
+<p>To see where the Classic Mode gain comes from, here's PHP's CPU per request
+(profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>):</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Booting the kernel</td>
+  <td align="right">128 µs</td>
+  <td align="right">77 µs</td>
+  <td align="right">51 µs</td>
+</tr>
+<tr>
+  <td>Creating the dispatcher</td>
+  <td align="right">19 µs</td>
+  <td align="right">2 µs</td>
+  <td align="right">17 µs</td>
+</tr>
+<tr>
+  <td>Handle and terminate</td>
+  <td align="right">991 µs</td>
+  <td align="right">964 µs</td>
+  <td align="right">27 µs</td>
+</tr>
+<tr>
+  <td>Runtime, sending, Excimer, etc</td>
+  <td align="right">160 µs</td>
+  <td align="right">144 µs</td>
+  <td align="right">16 µs</td>
+</tr>
+<tr>
+  <td><strong>Total</strong></td>
+  <td align="right"><strong>1,298 µs</strong></td>
+  <td align="right"><strong>1,187 µs</strong></td>
+  <td align="right"><strong>-8.6%</strong></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: The profiles are at 750 users rather than saturated like the Overload Test,
+  so the -8.6% doesn't compare directly with the +12.7%.</p>
+</blockquote>
+
+<ul>
+<li>Booting the kernel:
+
+<ul>
+<li>19 µs: the secrets vault is no longer created</li>
+<li>17 µs: the env vars no longer throw exceptions (in <code>preBoot()</code> and <code>FrameworkBundle::boot()</code>)</li>
+<li>1 µs: the bundles are instantiated on demand</li>
+</ul></li>
+<li>Creating the dispatcher:
+
+<ul>
+<li>17 µs: the <code>CompiledEventDispatcher</code></li>
+</ul></li>
+<li>Handle and terminate:
+
+<ul>
+<li>32 µs: the runtime mode is no longer resolved,
+partly offset by noise elsewhere (e.g. the DBAL Connection going from 161 to 172 µs)</li>
+</ul></li>
+</ul>
+
+<p>In Worker Mode the kernel and the dispatcher are only created once per worker,
+so the 110 µs saved per request come from elsewhere:</p>
+
+<ul>
+<li>~60 µs: the <a href="#garbage-collection-in-the-runner">garbage collection</a></li>
+<li>10 µs: the <a href="#error-handler-loggers">ErrorHandler's loggers</a> filtered once, instead of on every request</li>
+<li>9 µs: the <a href="#controller-attributes">controller attributes</a> cached, instead of read with Reflection on every request</li>
+<li>6 µs: the <a href="#request-bags">Request bags</a> set directly, instead of with Reflection</li>
+<li>5 µs: the <a href="#matched-route-log">matched route log</a> no longer calling <code>Request::getUri()</code></li>
+</ul>
+
+<p>The remaining ~20 µs is spread thin over many functions whose code didn't change, so I'd put it down to noise.</p>
+
+<p>And on the real box (see the <a href="https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md">Leaderboard</a>):</p>
+
+<table>
+<thead>
+<tr>
+  <th>On the box</th>
+  <th align="right">Users</th>
+  <th align="right">req/s</th>
+  <th align="right">p95</th>
+  <th align="right">p99</th>
+  <th align="right">Errors</th>
+  <th align="right">CPU</th>
+  <th align="right">CPU per request</th>
+  <th align="right">RAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>php-symfony-gnugat v2</td>
+  <td align="right">18,500</td>
+  <td align="right">1,809</td>
+  <td align="right">325 ms</td>
+  <td align="right">804 ms</td>
+  <td align="right">0.00%</td>
+  <td align="right">96%</td>
+  <td align="right">494 µs</td>
+  <td align="right">1,111 MB</td>
+</tr>
+<tr>
+  <td>php-symfony-gnugat v3</td>
+  <td align="right">19,000</td>
+  <td align="right">1,863</td>
+  <td align="right">253 ms</td>
+  <td align="right">608 ms</td>
+  <td align="right">0.00%</td>
+  <td align="right">92%</td>
+  <td align="right">459 µs</td>
+  <td align="right">1,090 MB</td>
+</tr>
+</tbody>
+</table>
+
+<p>That's 7% less CPU per request, with lower latencies for more users.</p>
+
+<blockquote>
+  <p><em>Note</em>: v3 isn't only the upgrade: it also drops v2's own worker loop and goes back to Symfony Runtime,
+  which registers Symfony's ErrorHandler again (see the previous article's <a href="/2026/11/06/blazingly-phpast-symfony-81.html#experiments">Experiments section</a>).</p>
+</blockquote>
+
+<p>All this goodness by just upgrading the framework!</p>
+
+<h2 id="serializer">What About the Serializer?</h2>
+
+<blockquote>
+  <p>This array is no more! It has ceased to be (copied)!</p>
+</blockquote>
+
+<p>Before JsonStreamer and DBAL took over, <a href="/2026/11/06/blazingly-phpast-symfony-81.html#results-p3">phase 3 of the previous article</a>
+was a textbook Symfony app: Doctrine entities, <code>$this-&gt;json()</code> and <code>#[MapRequestPayload]</code>,
+so the Serializer ran on every read and every write.</p>
+
+<p>Symfony 8.2 brings a batch of Serializer optimisations, so for those who'd rather not go as far as we did,
+I've upgraded phase 3 from 8.1.11 to 8.2.0 and run the same micro-benchmark:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>GET /feed</code>, Classic Mode</td>
+  <td align="right">766 µs</td>
+  <td align="right">681 µs</td>
+  <td align="right">-11%</td>
+</tr>
+<tr>
+  <td><code>GET /feed</code>, Worker Mode</td>
+  <td align="right">380 µs</td>
+  <td align="right">342 µs</td>
+  <td align="right">-10%</td>
+</tr>
+<tr>
+  <td><code>POST /posts</code>, Worker Mode</td>
+  <td align="right">199 µs</td>
+  <td align="right">187 µs</td>
+  <td align="right">-6%</td>
+</tr>
+<tr>
+  <td>Serializing the feed (20 posts)</td>
+  <td align="right">252 µs</td>
+  <td align="right">215 µs</td>
+  <td align="right">-15%</td>
+</tr>
+<tr>
+  <td>↳ reading the entities (incl. 20 <code>COUNT</code>s)</td>
+  <td align="right">133 µs</td>
+  <td align="right">133 µs</td>
+  <td align="right"></td>
+</tr>
+<tr>
+  <td>↳ the Serializer itself</td>
+  <td align="right">~119 µs</td>
+  <td align="right">~82 µs</td>
+  <td align="right">-31%</td>
+</tr>
+<tr>
+  <td>Deserializing a <code>CreatePostPayload</code></td>
+  <td align="right">4.6 µs</td>
+  <td align="right">3.4 µs</td>
+  <td align="right">-26%</td>
+</tr>
+</tbody>
+</table>
+
+<p>Serializing the feed calls the same getters on both versions (including one <code>COUNT</code> query per post for its likes),
+so the gain is the Serializer's own work, about a third faster.</p>
+
+<p>In Worker Mode that's nearly all of the 38 µs saved on <code>GET /feed</code>,
+and in Classic Mode the rest is the booting, dispatcher and env var changes from the previous sections.</p>
+
+<p>And with the Overload Test, same setup as in the <a href="#results">Results</a>, taking turns between the two versions:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Classic</td>
+  <td align="right">53 req/s (52, 53)</td>
+  <td align="right">56 req/s (56, 56)</td>
+  <td align="right">+6.7%</td>
+</tr>
+<tr>
+  <td>Worker</td>
+  <td align="right">152 req/s (152, 152)</td>
+  <td align="right">180 req/s (185, 174)</td>
+  <td align="right">+18.1%</td>
+</tr>
+</tbody>
+</table>
+
+<p>Worker Mode gains even more than our app did (+12.1%),
+because the Serializer's savings come on top of the other 8.2 changes.</p>
+
+<p>Classic Mode gains less, because a phase 3 request is much heavier
+(Doctrine ORM, 766 µs instead of 131 µs in the micro-benchmark),
+so the same booting and env var savings are a smaller part of it.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-performance-improvements#faster-apis">New in Symfony 8.2: Performance Improvements</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66383">PR #66383 [Serializer] Reduce the per-attribute overhead of normalizing objects</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66397">PR #66397 [PropertyAccess] Reduce the overhead of reading properties</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66398">PR #66398 [Serializer] Don't create a property accessor per denormalized object</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66399">PR #66399 [Serializer] Look up constructor parameters before property info when denormalizing</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66400">PR #66400 [Serializer] Don't read class files when resolving the types of constructor parameters</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66386">PR #66386 [PropertyInfo][Serializer][Validator] Warm up property info for the classes mapped by the serializer and the validator</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66401">PR #66401 [TypeInfo] Parse the class docblock once when creating a type context</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66402">PR #66402 [PropertyInfo] Create the inflector and the type resolver of <code>ReflectionExtractor</code> on first use</a></p>
+  
+  <p><em>Note</em>: JsonStreamer got faster too: its generated writers now write each object with a single concatenation,
+  and buffer lists into 8 KiB chunks instead of yielding about two chunks per property
+  (<a href="https://github.com/symfony/symfony/pull/67335">PR #67335 [JsonStreamer] Buffer writes in generated stream writers</a>).
+  That pays off on big lists, especially when streamed:
+  the app only writes one object per <code>POST /posts</code> with it, which goes from 1.08 µs to 0.94 µs.</p>
+</blockquote>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Who needs to optimise their app, when you can just wait for Symfony to do it for you?</p>
+
+<p>Jokes aside, it's great to see the framework's internals getting faster release after release,
+with every Symfony app benefiting from it for free.</p>
+
+<p>On the real box, the upgrade took the app from 18,500 to 19,000 users on the
+<a href="https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md">Leaderboard</a>,
+with 7% less CPU per request.</p>
+
+<p>So what's left? Let's profile 8.2, same setup as before, starting with Worker Mode:</p>
+
+<pre><code>All PHP samples (Worker Mode, 750 users)                        100.0%
+├── HttpKernel::handle                                           66.2%
+│   ├── routing, firewall, listeners                             21.0%
+│   │   ├── RouterListener (routing)                              8.8%
+│   │   ├── Firewall, FirewallListener (security)                 5.9%
+│   │   ├── other listeners, EventDispatcher itself               4.5%
+│   │   └── ControllerAttributesListener                          1.7%
+│   ├── GET /feed: PostController::feed                          19.2%
+│   │   ├── SQLite (Statement::execute)                          14.1%
+│   │   ├── DBAL around the query                                 3.1%
+│   │   └── JsonResponse::__construct                             2.0%
+│   ├── controller and argument resolvers, filterResponse        12.4%
+│   │   ├── filterResponse (response listeners, finishRequest)    4.5%
+│   │   ├── HttpKernel itself                                     2.8%
+│   │   ├── ArgumentResolver::getArguments                        2.8%
+│   │   └── ControllerResolver::getController                     2.3%
+│   ├── GET /posts/{id}: PostController::show                     6.9%
+│   ├── POST /posts/{id}/like: PostController::like               5.5%
+│   └── POST /posts: PostController::create                       1.3%
+└── Symfony Runtime's worker loop (outside of Symfony's kernel)  33.8%
+    ├── worker loop (FrankenPHP's C code, superglobals)          15.8%
+    ├── Response::send                                            8.9%
+    ├── Kernel::boot (resets services between requests)           5.1%
+    ├── Request::createFromGlobals                                3.1%
+    └── Kernel::terminate                                         0.8%
+</code></pre>
+
+<p>As for Classic Mode:</p>
+
+<pre><code>All PHP samples (Classic Mode, 750 users)                       100.0%
+├── HttpKernel::handle                                           80.5%
+│   ├── routing, firewall, listeners                             22.1%
+│   │   ├── other listeners, EventDispatcher itself               6.8%
+│   │   ├── RouterListener (routing)                              6.4%
+│   │   ├── Firewall, FirewallListener (security)                 5.2%
+│   │   └── ControllerAttributesListener                          3.6%
+│   ├── controller instantiation                                 18.5%
+│   │   └── DBAL Connection service                              14.5%
+│   │       └── ConnectionFactory::initializeTypes                7.4%
+│   ├── GET /feed: PostController::feed                          15.8%
+│   ├── argument resolver, filterResponse                        10.8%
+│   ├── GET /posts/{id}: PostController::show                    10.0%
+│   ├── POST /posts/{id}/like: PostController::like               2.8%
+│   └── POST /posts: PostController::create                       0.5%
+└── outside of Symfony's kernel                                  19.5%
+    ├── Kernel::preBoot, boot, getHttpKernel                      6.7%
+    ├── HttpKernelRunner::run (flushing the response)             6.6%
+    ├── Excimer (the profiler itself)                             2.1%
+    ├── Runtime, autoload                                         1.7%
+    └── Response::send, Kernel::terminate, Request                2.5%
+</code></pre>
+
+<p>Booting the kernel went from 11.3% to 6.7%, <code>%env()%</code> from 7.7% to 2.6%,
+and creating the EventDispatcher from 1.5% to 0.1%.</p>
+
+<blockquote>
+  <p><em>Note</em>: 8.1 was re-profiled in the same session, the intro's numbers are from the previous article.</p>
+</blockquote>
+
+<p>What's left to optimise is now:</p>
+
+<ul>
+<li>Worker Mode:
+
+<ul>
+<li>routing, security and the other listeners (21.0%)</li>
+<li>FrankenPHP handing each request over to PHP (15.8%)</li>
+<li>building the Request and sending the Response (12.0%)</li>
+<li>resolving the controller and its arguments, then preparing the response (12.4%)</li>
+</ul></li>
+<li>Classic Mode:
+
+<ul>
+<li>DoctrineBundle creating the DBAL Connection (14.5%), half of it registering the DBAL types (7.4%):
+that's now the biggest single cost of rebuilding the kernel on every request</li>
+<li>routing, security and the other listeners (22.1%)</li>
+<li>booting the kernel (6.7%)</li>
+</ul></li>
+</ul>
+
+<p>Looks like it's time to wait for Symfony 8.3!</p>
+
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var toc = document.querySelector('.toc');
+                var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
+                var links = toc.querySelectorAll('nav a');
+
+                // Sidebar on wide screens (always open), collapsible block otherwise
+                var wide = window.matchMedia('(min-width: 1300px)');
+                var syncOpen = function () { toc.open = wide.matches; };
+                syncOpen();
+                wide.addEventListener('change', syncOpen);
+                toc.addEventListener('click', function (event) {
+                    if (wide.matches && 'SUMMARY' === event.target.tagName) {
+                        event.preventDefault();
+                    }
+                    if (!wide.matches && 'A' === event.target.tagName) {
+                        toc.open = false;
+                    }
+                });
+
+                // Highlight the section currently being read
+                var current = null;
+                var highlight = function () {
+                    var active = null;
+                    headings.forEach(function (heading, index) {
+                        if (heading.getBoundingClientRect().top < 100) {
+                            active = links[index];
+                        }
+                    });
+                    if (active === current) {
+                        return;
+                    }
+                    if (null !== current) {
+                        current.classList.remove('active');
+                    }
+                    if (null !== active) {
+                        active.classList.add('active');
+                    }
+                    current = active;
+                };
+                var ticking = false;
+                window.addEventListener('scroll', function () {
+                    if (ticking) {
+                        return;
+                    }
+                    ticking = true;
+                    window.requestAnimationFrame(function () {
+                        highlight();
+                        ticking = false;
+                    });
+                }, {passive: true});
+                highlight();
+            })();
+        </script>
+    
+            <footer>
+                            <nav class="row post-nav">
+                            <a class="button six columns" href="https://gnugat.github.io/2026/11/06/blazingly-phpast-symfony-81.html" title="Blazingly PHPast Symfony 8.1">Previous &lt; Blazingly PHPast Symfony 8.1</a>
+                                </nav>
+                    <hr />
+            </footer>
+        </article>
+
+        <footer>
+            <nav class="row site-nav">
+                <a class="button button-peach two columns" href="https://gnugat.github.io/about">About</a>
+                <a class="button button-yellow two columns" href="https://gnugat.github.io/">Articles</a>
+                <a class="button button-teal three columns" href="https://gnugat.github.io/best-articles">Best Articles</a>
+                <a class="button button-lavender two columns" href="https://gnugat.github.io/feed/atom.xml">RSS</a>
+                <a class="button button-mauve two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
+            </nav>
+        </footer>
+    </div>
+
+    <script src="https://gnugat.github.io/js/highlight.min.js"></script>
+    <script type="text/javascript">hljs.highlightAll();</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q9V6KYH7PW"></script>
+    <script type="text/javascript">
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-Q9V6KYH7PW');
+    </script>
+</body>
+</html>

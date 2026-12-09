@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? SpecBDD]]></title>
-            <link href="/2023/04/19/chat-gpt-spec-bdd.html"/>
+            <link href="https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html"/>
             <updated>2023-04-19T00:00:00+01:00</updated>
-            <id>/2023/04/19/chat-gpt-spec-bdd.html</id>
+            <id>https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -562,9 +562,9 @@ the quest continues.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? Goldfish Memory]]></title>
-            <link href="/2023/04/04/chat-gpt-goldfish-memory.html"/>
+            <link href="https://gnugat.github.io/2023/04/04/chat-gpt-goldfish-memory.html"/>
             <updated>2023-04-04T00:00:00+01:00</updated>
-            <id>/2023/04/04/chat-gpt-goldfish-memory.html</id>
+            <id>https://gnugat.github.io/2023/04/04/chat-gpt-goldfish-memory.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -763,9 +763,9 @@ for generating content. The quest continues.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? Academic Prompt Engineering]]></title>
-            <link href="/2023/03/24/chat-gpt-academic-prompt-engineering.html"/>
+            <link href="https://gnugat.github.io/2023/03/24/chat-gpt-academic-prompt-engineering.html"/>
             <updated>2023-03-24T00:00:00+00:00</updated>
-            <id>/2023/03/24/chat-gpt-academic-prompt-engineering.html</id>
+            <id>https://gnugat.github.io/2023/03/24/chat-gpt-academic-prompt-engineering.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -910,9 +910,9 @@ it still seems worth exploring its potential for generating content. The quest c
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? Prompt Engineering]]></title>
-            <link href="/2023/03/01/chat-gpt.html"/>
+            <link href="https://gnugat.github.io/2023/03/01/chat-gpt.html"/>
             <updated>2023-03-01T00:00:00+00:00</updated>
-            <id>/2023/03/01/chat-gpt.html</id>
+            <id>https://gnugat.github.io/2023/03/01/chat-gpt.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>

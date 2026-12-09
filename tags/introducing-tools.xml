@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[My IDE is Vim]]></title>
-            <link href="/2025/09/03/my-ide-is-vim.html"/>
+            <link href="https://gnugat.github.io/2025/09/03/my-ide-is-vim.html"/>
             <updated>2025-09-03T00:00:00+01:00</updated>
-            <id>/2025/09/03/my-ide-is-vim.html</id>
+            <id>https://gnugat.github.io/2025/09/03/my-ide-is-vim.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>The keyboards leak molten steel, as Vim motions carve runes through silicon,
   the code prostrates itself before the LSP's omniscient eye:</p>

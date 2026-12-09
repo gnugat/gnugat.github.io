@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[My Git Workflow]]></title>
-            <link href="/2025/08/20/my-git-workflow.html"/>
+            <link href="https://gnugat.github.io/2025/08/20/my-git-workflow.html"/>
             <updated>2025-08-20T00:00:00+01:00</updated>
-            <id>/2025/08/20/my-git-workflow.html</id>
+            <id>https://gnugat.github.io/2025/08/20/my-git-workflow.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>:</p>
   
@@ -182,9 +182,9 @@ which then makes it simple to undo a feature, using <code>git revert -m 1 &lt;me
         </entry>
             <entry>
             <title type="html"><![CDATA[Keep It Simple and Git]]></title>
-            <link href="/2014/12/10/keep-it-simple-and-git.html"/>
+            <link href="https://gnugat.github.io/2014/12/10/keep-it-simple-and-git.html"/>
             <updated>2014-12-10T00:00:00+00:00</updated>
-            <id>/2014/12/10/keep-it-simple-and-git.html</id>
+            <id>https://gnugat.github.io/2014/12/10/keep-it-simple-and-git.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Branch only from master, merge back when done and immediately deploy.</p>
 </blockquote>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[PHP-TUI]]></title>
-            <link href="/2026/03/18/xl-12-php-tui.html"/>
+            <link href="https://gnugat.github.io/2026/03/18/xl-12-php-tui.html"/>
             <updated>2026-03-18T00:00:00+00:00</updated>
-            <id>/2026/03/18/xl-12-php-tui.html</id>
+            <id>https://gnugat.github.io/2026/03/18/xl-12-php-tui.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 

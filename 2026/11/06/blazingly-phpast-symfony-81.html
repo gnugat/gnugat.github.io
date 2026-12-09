@@ -3,39 +3,50 @@
 <head>
     <meta charset="utf-8">
     <title>Blazingly PHPast Symfony 8.1 - Loïc Faugeron - Technical Blog</title>
-    <meta name="description" content="Technical articles about Symfony and TDD">
+        <meta name="description" content="How many users can an idiomatic Symfony 8.1 app handle on a $12 server? Optimising it one step at a time, in FrankenPHP&#039;s Classic and Worker Modes.">
     <meta name="author" content="Loïc Faugeron">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="canonical" href="/2026/11/06/blazingly-phpast-symfony-81.html"/>
-        <link rel="alternate" href="/feed/atom.xml" type="application/atom+xml" title="Loïc Faugeron"/>
+    <link rel="canonical" href="https://gnugat.github.io/2026/11/06/blazingly-phpast-symfony-81.html"/>
+
+    <meta property="og:site_name" content="Loïc Faugeron - Technical Blog">
+    <meta property="og:title" content="Blazingly PHPast Symfony 8.1">
+    <meta property="og:description" content="How many users can an idiomatic Symfony 8.1 app handle on a $12 server? Optimising it one step at a time, in FrankenPHP&#039;s Classic and Worker Modes.">
+    <meta property="og:url" content="https://gnugat.github.io/2026/11/06/blazingly-phpast-symfony-81.html">
+    <meta property="og:image" content="https://gnugat.github.io/images/blazingly-phpast-users-per-phase.png">
+    <meta property="og:locale" content="en_GB">
+        <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-06T00:00:00+00:00">
+    <meta property="article:author" content="Loïc Faugeron">
+        <meta property="article:tag" content="symfony">
+        <meta property="article:tag" content="frankenphp">
+                <link rel="alternate" href="https://gnugat.github.io/feed/atom.xml" type="application/atom+xml" title="Loïc Faugeron"/>
     
-    <link rel="stylesheet" href="/css/normalize.css">
-    <link rel="stylesheet" href="/css/skeleton.css">
-    <link rel="stylesheet" href="/css/dop-dop-dop.css">
-    <link rel="stylesheet" href="/css/github-dark.min.css">
-    <link rel="stylesheet" href="/css/catppuccin-macchiato.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/normalize.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/skeleton.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/catppuccin-macchiato.css">
 </head>
 <body class="toc-layout">
     <div class="container">
         <header class="title">
             <div class="title-banner">
                 <h1>
-                    <a href="/">Loïc Faugeron</a>
+                    <a href="https://gnugat.github.io/">Loïc Faugeron</a>
                     <span class="sub-title">Technical Blog</span>
                 </h1>
-                <a class="avatar" href="/about">
-                    <img src="/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
+                <a class="avatar" href="https://gnugat.github.io/about">
+                    <img src="https://gnugat.github.io/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
                 </a>
             </div>
 
-            <nav class="row">
-                <a class="button two columns" href="/about">About</a>
-                <a class="button two columns" href="/">Articles</a>
-                <a class="button three columns" href="/best-articles">Best Articles</a>
-                <a class="button two columns" href="/feed/atom.xml">RSS</a>
-                <a class="button two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
+            <nav class="row site-nav">
+                <a class="button button-peach two columns" href="https://gnugat.github.io/about">About</a>
+                <a class="button button-yellow two columns" href="https://gnugat.github.io/">Articles</a>
+                <a class="button button-teal three columns" href="https://gnugat.github.io/best-articles">Best Articles</a>
+                <a class="button button-lavender two columns" href="https://gnugat.github.io/feed/atom.xml">RSS</a>
+                <a class="button button-mauve two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
             </nav>
         </header>
 
@@ -46,8 +57,8 @@
     <span class="sub-title">06/11/2026</span>
 </h2>
                             <nav>
-                                                            <a class="button " href="/tags/symfony">symfony</a>
-                                                            <a class="button " href="/tags/frankenphp">frankenphp</a>
+                                                            <a class="button " href="https://gnugat.github.io/tags/symfony">symfony</a>
+                                                            <a class="button " href="https://gnugat.github.io/tags/frankenphp">frankenphp</a>
                     </nav>
                 </header>
 
@@ -98,7 +109,7 @@ let me remind you that FPM, Apache and Nginx are all written in C, as well as PH
   - <em>Classic</em>: Persistent Connection (+41%), No ORM (+29%), Read Model (+25%)<br>
   - <em>Worker</em>: Read Model (+58%), JsonStreamer (+40%), Plain SQL Reads (+23%)<br></p>
   
-  <p><img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), Classic Mode from 250 to 1,500" src="/images/blazingly-phpast-users-per-phase.svg" width="100%" /></p>
+  <p><img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), Classic Mode from 250 to 1,500" src="/images/blazingly-phpast-users-per-phase.png" width="100%" /></p>
 </blockquote>
 
 <p>Now, sharpen your attention (it's going to be a long, human made, article), and...<br>
@@ -3849,25 +3860,26 @@ Dependency Injection, Security are all things to keep.</p>
         </script>
     
             <footer>
-                            <nav class="row">
-                            <a class="button six columns" href="/2026/03/25/turn-you-php-app-into-a-standalone-binary.html" title="Turn your PHP app into a standalone binary">Previous &lt; Turn your PHP app into a standalone binary</a>
-                                </nav>
+                            <nav class="row post-nav">
+                            <a class="button six columns" href="https://gnugat.github.io/2026/03/25/turn-you-php-app-into-a-standalone-binary.html" title="Turn your PHP app into a standalone binary">Previous &lt; Turn your PHP app into a standalone binary</a>
+                                        <a class="button six columns" href="https://gnugat.github.io/2026/12/09/blazingly-phpast-symfony-82.html" title="Blazingly PHPast Symfony 8.2">Next &gt; Blazingly PHPast Symfony 8.2</a>
+                    </nav>
                     <hr />
             </footer>
         </article>
 
         <footer>
-            <nav class="row">
-                <a class="button two columns" href="/about">About</a>
-                <a class="button two columns" href="/">Articles</a>
-                <a class="button three columns" href="/best-articles">Best Articles</a>
-                <a class="button two columns" href="/feed/atom.xml">RSS</a>
-                <a class="button two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
+            <nav class="row site-nav">
+                <a class="button button-peach two columns" href="https://gnugat.github.io/about">About</a>
+                <a class="button button-yellow two columns" href="https://gnugat.github.io/">Articles</a>
+                <a class="button button-teal three columns" href="https://gnugat.github.io/best-articles">Best Articles</a>
+                <a class="button button-lavender two columns" href="https://gnugat.github.io/feed/atom.xml">RSS</a>
+                <a class="button button-mauve two columns" href="https://github.com/gnugat/gnugat.github.io/tree/main/_sculpin">Sources</a>
             </nav>
         </footer>
     </div>
 
-    <script src="/js/highlight.min.js"></script>
+    <script src="https://gnugat.github.io/js/highlight.min.js"></script>
     <script type="text/javascript">hljs.highlightAll();</script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q9V6KYH7PW"></script>
     <script type="text/javascript">

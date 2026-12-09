@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 7: Rector]]></title>
-            <link href="/2025/11/26/xl-7-rector.html"/>
+            <link href="https://gnugat.github.io/2025/11/26/xl-7-rector.html"/>
             <updated>2025-11-26T00:00:00+00:00</updated>
-            <id>/2025/11/26/xl-7-rector.html</id>
+            <id>https://gnugat.github.io/2025/11/26/xl-7-rector.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 Behold Rector, the Metamorphosis Overlord,
   wielding the dark grimoire of AST manipulation to transmute ancient incantations of PHP 5.6
@@ -575,9 +575,9 @@ the code quality improvements you've worked so hard to achieve.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 6: From PHP 5 to PHP 8]]></title>
-            <link href="/2025/11/19/xl-6-php-8.html"/>
+            <link href="https://gnugat.github.io/2025/11/19/xl-6-php-8.html"/>
             <updated>2025-11-19T00:00:00+00:00</updated>
-            <id>/2025/11/19/xl-6-php-8.html</id>
+            <id>https://gnugat.github.io/2025/11/19/xl-6-php-8.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Migration Warlord breaks the rusted shackles of PHP 5.6,
   leading the great exodus through the valleys of breaking changes,

@@ -1,18 +1,1345 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title><![CDATA[Loïc Faugeron]]></title>
-    <link href="/feed/atom.xml" rel="self"/>
-    <link href="/"/>
-    <updated>2026-11-10T07:28:15+00:00</updated>
+    <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
+    <link href="https://gnugat.github.io/"/>
+    <updated>2026-12-09T06:52:08+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
         <generator uri="http://sculpin.io/">Sculpin</generator>
             <entry>
+            <title type="html"><![CDATA[Blazingly PHPast Symfony 8.2]]></title>
+            <link href="https://gnugat.github.io/2026/12/09/blazingly-phpast-symfony-82.html"/>
+            <updated>2026-12-09T00:00:00+00:00</updated>
+            <id>https://gnugat.github.io/2026/12/09/blazingly-phpast-symfony-82.html</id>
+            <content type="html"><![CDATA[<p>In <a href="/2026/11/06/blazingly-phpast-symfony-81.html">Blazingly PHPast Symfony 8.1</a>,
+we submited an idiomatic Symfony app to a challenge where we try to handle as many users as possible,
+on a "cheap" $12 server (1 VCPU, 2 GB RAM, SQLite database).</p>
+
+<p>Our app uses Symfony 8.1, Doctrine DBAL (the ORM wasn't necessary, and slowed us down),
+and FrankenPHP (with both worker mode, and classic mode which is equivalent to PHP-FPM).</p>
+
+<p>We've profiled the app so thoroughly that the OPcodes started doing curtseys just in case we were peeking.</p>
+
+<p>Turns out ~50% of the CPU is spent in:</p>
+
+<ul>
+<li>Linux (27%: network, system calls)</li>
+<li>Go (15%: Caddy's HTTP server, Go's runtime)</li>
+<li>SQLite (12%: our SQL queries)</li>
+</ul>
+
+<p>The remaining ~50% is PHP which In Classic Mode,
+apart from the fact that we rebuild the Kernel for each request,
+is mostly taken by the framwework:</p>
+
+<ul>
+<li>13.5% in creating the DBAL Connection service
+
+<ul>
+<li>7.1% being DoctrineBundle registering the DBAL types</li>
+</ul></li>
+<li>9.9% in <a href="#booting-the-kernel">booting the kernel</a></li>
+<li>6.9% in <a href="#resolving-env-vars">resolving <code>%env()%</code></a></li>
+<li>1.3% in <a href="#compiled-eventdispatcher">creating the EventDispatcher</a></li>
+</ul>
+
+<p>Same story in Worker Mode, but in slightly different parts:</p>
+
+<ul>
+<li>12.4% in the <a href="#garbage-collection-in-the-runner">worker loop</a>
+(<code>gc_collect_cycles()</code> after every request and FrankenPHP setting up superglobals)</li>
+<li>10.9% in <a href="#matched-route-log">routing</a>, security and listeners
+(e.g. the <a href="#error-handler-loggers">ErrorHandler's loggers</a>, the <a href="#controller-attributes">controller attributes</a>)</li>
+<li>6.0% in <a href="#request-bags">Request</a> / Response</li>
+<li>5.5% in controller and argument resolving</li>
+<li>2.4% in service resets</li>
+</ul>
+
+<p>I've upgraded the app to Symfony 8.2 with no extra change / optimisations,
+re-submitted it and it got scored with 500 more handled users (from 18.5k to 19k)!</p>
+
+<p>In this article we'll walk through the different improvements,
+and at the end we'll look at what's left to optimise.</p>
+
+<blockquote>
+  <p><strong>TL;DR</strong>:<br>
+  <br>
+  Upgrading from Symfony 8.1.11 to 8.2.0, with no other changes:<br>
+  <br>
+  - <em>Classic</em>: 166 to 187 req/s (+12.7%)<br>
+  - <em>Worker</em>: 618 to 693 req/s (+12.1%)<br>
+  <br>
+  <img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), then 5,750 with Symfony 8.2; Classic Mode from 250 to 1,500, then 1,750" src="/images/blazingly-phpast-users-per-phase-82.png" width="100%" /></p>
+</blockquote>
+
+<ul>
+<li><a href="#classic-mode">Classic Mode</a>:
+
+<ul>
+<li><a href="#booting-the-kernel">Booting the Kernel</a>: No more <code>SodiumVault</code> when there are no secrets</li>
+<li><a href="#frameworkbundle-split">FrameworkBundle Split</a>: One bundle per component, instantiated on demand</li>
+<li><a href="#resolving-env-vars">Resolving ENVVARs</a>: Runtime mode resolved lazily</li>
+<li><a href="#compiled-eventdispatcher">Compiled EventDispatcher</a>: Listeners as an array, not closures</li>
+</ul></li>
+<li><a href="#worker-mode">Worker Mode</a>:
+
+<ul>
+<li><a href="#garbage-collection-in-the-runner">Garbage Collection in the Runner</a>: Only when the root buffer is half full</li>
+<li><a href="#matched-route-log">Matched Route Log</a>: No more <code>Request::getUri()</code> for a discarded message</li>
+<li><a href="#error-handler-loggers">ErrorHandler Loggers</a>: Filtered once per worker, not per request</li>
+<li><a href="#controller-attributes">Controller Attributes</a>: Cached instead of read with Reflection</li>
+<li><a href="#request-bags">Request Bags</a>: Set without Reflection</li>
+</ul></li>
+<li><a href="#results">Results</a>: +12% in both modes</li>
+<li><a href="#serializer">What About the Serializer?</a>: A third faster</li>
+<li><a href="#conclusion">Conclusion</a>: What's left to optimise</li>
+</ul>
+
+<h2 id="classic-mode">Classic Mode</h2>
+
+<p>In Classic Mode the kernel is rebuilt for every request,
+so most of 8.2's gains there come from creating and booting it faster.</p>
+
+<h3 id="booting-the-kernel">Booting the Kernel</h3>
+
+<blockquote>
+  <p>Nobody expects the... <em>check notes...</em> <code>SodiumVault</code>?</p>
+</blockquote>
+
+<p>To measure it on our app, I've profiled Classic Mode with Excimer,
+with the same setup as the <a href="/2026/11/06/blazingly-phpast-symfony-81.html#conclusion">previous article's profiles</a>
+(throttled to a quarter of a core, 750 users),
+and booting the kernel got almost twice as fast:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>Kernel::preBoot()</code> reading the trusted hosts, proxies</td>
+  <td align="right">3.6% (47 µs)</td>
+  <td align="right">1.2% (14 µs)</td>
+</tr>
+<tr>
+  <td><code>initializeBundles()</code></td>
+  <td align="right">0.9% (11 µs)</td>
+  <td align="right">0.9% (10 µs)</td>
+</tr>
+<tr>
+  <td><code>initializeContainer()</code></td>
+  <td align="right">0.8% (11 µs)</td>
+  <td align="right">1.1% (12 µs)</td>
+</tr>
+<tr>
+  <td><code>FrameworkBundle::boot()</code></td>
+  <td align="right">2.8% (37 µs)</td>
+  <td align="right">2.3% (27 µs)</td>
+</tr>
+<tr>
+  <td><code>getHttpKernel()</code> (incl. the EventDispatcher)</td>
+  <td align="right">2.5% (33 µs)</td>
+  <td align="right">0.9% (11 µs)</td>
+</tr>
+<tr>
+  <td>the rest</td>
+  <td align="right">0.7% (~9 µs)</td>
+  <td align="right">0.4% (~5 µs)</td>
+</tr>
+<tr>
+  <td><strong>Total</strong></td>
+  <td align="right"><strong>11.3% (147 µs)</strong></td>
+  <td align="right"><strong>6.7% (79 µs)</strong></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: The µs are inflated by the profiler and the throttling,
+  so compare them with each other, not with the request times of the Results section.</p>
+</blockquote>
+
+<p>Leaving the <a href="#compiled-eventdispatcher">EventDispatcher</a> aside, we can see that <code>Kernel::preBoot()</code> gains the most,
+and this comes from the following section:</p>
+
+<pre><code class="php">        // %env(default::SYMFONY_TRUSTED_HOSTS)%
+        if ($container-&gt;hasParameter('kernel.trusted_hosts') &amp;&amp; $trustedHosts = $container-&gt;getParameter('kernel.trusted_hosts')) {
+            Request::setTrustedHosts(/* ... */);
+        }
+
+        // %env(default::SYMFONY_TRUSTED_PROXIES)%
+        if ($container-&gt;hasParameter('kernel.trusted_proxies') &amp;&amp; $container-&gt;hasParameter('kernel.trusted_headers') &amp;&amp; $trustedProxies = $container-&gt;getParameter('kernel.trusted_proxies')) {
+            // ...
+        }
+</code></pre>
+
+<p>In 8.1 when we try to read the first ENVVAR that isn't set,
+we look for it in the EnvVarLoaders,
+which ends up instantiating some dependencies including <code>SodiumVault</code> for the Secrets Vault
+(even for apps that have no <code>config/secrets</code> directory, like ours):</p>
+
+<pre><code class="php">// Symfony 8.1, compiled container
+return $container-&gt;privates['container.env_var_processor'] = new EnvVarProcessor($container, new RewindableGenerator(function () use ($container) {
+    yield 0 =&gt; ($container-&gt;privates['secrets.env_var_loader'] ?? $container-&gt;load('getSecrets_EnvVarLoaderService'));
+}, 1));
+</code></pre>
+
+<p>Symfony 8.2 only registers the vault's loader when its directory exists:</p>
+
+<pre><code class="php">// Symfony 8.2, compiled container
+return $container-&gt;privates['container.env_var_processor'] = new EnvVarProcessor($container, new RewindableGenerator(fn () =&gt; new \EmptyIterator(), 0));
+</code></pre>
+
+<blockquote>
+  <p><em>Note</em>: Stuck on Symfony 8.1 and not using secrets? Disable the vault:</p>
+
+<pre><code class="yaml">framework:
+    secrets:
+        enabled: false
+</code></pre>
+</blockquote>
+
+<p>Symfony 8.2 also no longer throws (and catches) an <code>EnvNotFoundException</code> for missing env vars with a default:
+it now checks whether the env var is defined first.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/66324">PR #66324 [FrameworkBundle] Register the secrets env var loader only when a vault directory exists</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67176">PR #67176 [DependencyInjection] Resolve undefined env vars that have a default without throwing an exception</a></p>
+</blockquote>
+
+<p>To tell the two apart, here's the <code>%env()%</code> part of booting:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>preBoot()</code>: creating the secrets vault</td>
+  <td align="right">1.5% (19 µs)</td>
+  <td align="right">0%</td>
+</tr>
+<tr>
+  <td><code>preBoot()</code>: reading the env vars</td>
+  <td align="right">2.1% (27 µs)</td>
+  <td align="right">1.2% (14 µs)</td>
+</tr>
+<tr>
+  <td><code>FrameworkBundle::boot()</code>: reading the env vars</td>
+  <td align="right">0.9% (11 µs)</td>
+  <td align="right">0.6% (8 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: The vault is only created once per kernel, on the first missing env var,
+  so only <code>kernel.trusted_hosts</code> pays for it.
+  The other reads only save the exception.</p>
+</blockquote>
+
+<h3 id="frameworkbundle-split">FrameworkBundle Split</h3>
+
+<blockquote>
+  <p>What has FrameworkBundle ever done for us?</p>
+</blockquote>
+
+<p>In the past I've been arguing in favour of a <a href="/2015/12/23/symfony-micro-framework.html">leaner FrameworkBundle</a>,
+but "less dependencies = more performance" hasn't been true since PHP 7.4 and Symfony 4.4,
+when Class Preloading was introduced.</p>
+
+<p>Yet in 8.2 the FrameworkBundle has moved many Component configuration and services into their own bundles:</p>
+
+<ul>
+<li><code>ConsoleBundle</code> (this one since 8.1)</li>
+<li><code>ServicesBundle</code> (also 8.1!)</li>
+<li><code>RouterBundle</code></li>
+<li><code>SerializerBundle</code></li>
+<li>...</li>
+</ul>
+
+<p>These get registered automatically, there's nothing to change in <code>config/bundles.php</code>:
+FrameworkBundle declares them with the new <code>#[RequiredBundle]</code> attribute,
+and skips the ones whose component isn't installed:</p>
+
+<pre><code class="php">#[RequiredBundle(ServicesBundle::class)]
+#[RequiredBundle(RouterBundle::class)]
+#[RequiredBundle(CacheBundle::class)]
+#[RequiredBundle(ConsoleBundle::class, ignoreOnInvalid: true)]
+#[RequiredBundle(SerializerBundle::class, ignoreOnInvalid: true)]
+// ... 33 in total
+class FrameworkBundle extends Bundle
+</code></pre>
+
+<p>The point is to have each component ship its own wiring:
+previously a new feature meant a patch in both the component and FrameworkBundle,
+and <code>FrameworkExtension</code> had grown to 4,007 lines (plus 3,207 for its <code>Configuration</code>)!</p>
+
+<p>This makes the life of maintainers (and contributors) easier,
+but does it help make the app faster? Let's check:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bundles registered</td>
+  <td align="right">5</td>
+  <td align="right">11</td>
+</tr>
+<tr>
+  <td>Container factory files</td>
+  <td align="right">158</td>
+  <td align="right">178</td>
+</tr>
+<tr>
+  <td>Preloaded classes</td>
+  <td align="right">161</td>
+  <td align="right">178</td>
+</tr>
+<tr>
+  <td>Files included per request</td>
+  <td align="right">304</td>
+  <td align="right">302</td>
+</tr>
+<tr>
+  <td>Classes declared per request</td>
+  <td align="right">200</td>
+  <td align="right">199</td>
+</tr>
+<tr>
+  <td>Services created per request</td>
+  <td align="right">38</td>
+  <td align="right">37</td>
+</tr>
+</tbody>
+</table>
+
+<p>In the case of our application, we still use the components whose configuration moved out,
+so we get the same services, and the container even got a bit bigger.</p>
+
+<p>The split makes things leaner for apps that can do without FrameworkBundle
+(e.g. a console app with only <code>ConsoleBundle</code>), which isn't our case.</p>
+
+<p>In 8.1, while the kernel cached the list of bundles it still instantiated all of them,
+which could have meant that doubling the number of bundles (from 5 to 11) would make the booting slower:</p>
+
+<pre><code class="php">// Symfony 8.1, var/cache/prod/App_KernelProdContainer.bundles.php
+return [
+    'ServicesBundle' =&gt; new \Symfony\Component\DependencyInjection\Kernel\ServicesBundle(),
+    'ConsoleBundle' =&gt; new \Symfony\Component\Console\ConsoleBundle(),
+    'FrameworkBundle' =&gt; new \Symfony\Bundle\FrameworkBundle\FrameworkBundle(),
+    'DoctrineBundle' =&gt; new \Doctrine\Bundle\DoctrineBundle\DoctrineBundle(),
+    'SecurityBundle' =&gt; new \Symfony\Bundle\SecurityBundle\SecurityBundle(),
+];
+</code></pre>
+
+<p>In 8.2 it only instantiates the ones that have something to do at boot
+(FrameworkBundle and DoctrineBundle here), the others are only listed by class name:</p>
+
+<pre><code class="php">// Symfony 8.2, var/cache/prod/App_KernelProdContainer.bundles.php
+return [[
+    // These don't use boot(), shutdown(), etc...
+    // But they do help build the container on cache warmup
+    'ServicesBundle' =&gt; 'Symfony\\Component\\DependencyInjection\\Kernel\\ServicesBundle',
+    'ConsoleBundle' =&gt; 'Symfony\\Component\\Console\\ConsoleBundle',
+    'RouterBundle' =&gt; 'Symfony\\Component\\Routing\\RouterBundle',
+    // ...
+], [
+    'FrameworkBundle' =&gt; new \Symfony\Bundle\FrameworkBundle\FrameworkBundle(),
+    'DoctrineBundle' =&gt; new \Doctrine\Bundle\DoctrineBundle\DoctrineBundle(),
+]];
+</code></pre>
+
+<p>And this ends up giving us a small potato boost of 1 µs
+(profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>):</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bundles instantiated per boot</td>
+  <td align="right">5</td>
+  <td align="right">2</td>
+</tr>
+<tr>
+  <td><code>initializeBundles()</code></td>
+  <td align="right">0.9% (11 µs)</td>
+  <td align="right">0.9% (10 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-1-http-less-symfony-applications">New in Symfony 8.1: HTTP-Less Symfony Applications</a><br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-one-bundle-per-component">New in Symfony 8.2: One Bundle per Component</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/63880">PR #63880 [DependencyInjection] Add #[RequiredBundle], ServicesBundle and ConsoleBundle</a> (8.1)<br>
+  - <a href="https://github.com/symfony/symfony/pull/65948">PR #65948 [FrameworkBundle] Move every configuration section to a bundle shipped by its own component</a> (8.2)<br>
+  - <a href="https://github.com/symfony/symfony/pull/65925">PR #65925 [DependencyInjection][HttpKernel] Instantiate on demand the bundles that have nothing to do at boot time</a> (8.2)</p>
+</blockquote>
+
+<h3 id="resolving-env-vars">Resolving ENVVARs</h3>
+
+<blockquote>
+  <p>And now for something completely deferred.</p>
+</blockquote>
+
+<p>In 8.1 the following ENVVAR gets resolved on every request in Classic Mode:</p>
+
+<pre><code class="php">new DebugHandlersListener(null, $container-&gt;getEnv('bool:default::key:web:default:kernel.runtime_mode:'));
+</code></pre>
+
+<blockquote>
+  <p><em>Note</em>: <code>DebugHandlersListener</code> is the ErrorHandler that's required for all environments,
+  including prod (it's not a dev tool despite what its name may suggest).</p>
+</blockquote>
+
+<p>Suprisignly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>),
+mainly because it chains quite a few EnvVarProcessors:</p>
+
+<ul>
+<li><code>bool:</code>: input (the rest of the string) is cast as boolean (ENVVARs are string)</li>
+<li><code>default::</code>: fallback to <code>null</code></li>
+<li><code>key</code>: input is an array and we grab the value for the <code>web</code> key from it</li>
+<li><code>default:kernel.runtime_mode:</code>: fallback to container parameter <code>kernel.runtime_mode</code></li>
+</ul>
+
+<p>Think that's the end of it? Non, non, non, since no ENVVAR name is provided,
+we always use the parameter <code>kernel.runtime_mode</code> which is defined in <code>KernelTrait</code> as <code>%env(query_string:default:container.runtime_mode:APP_RUNTIME_MODE)%</code>:</p>
+
+<ul>
+<li><code>query_string</code>: input is a URL query parameter (e.g. <code>web=1&amp;worker=1</code>),
+and is transformed as an array (e.g. <code>['web' =&gt; '1', 'worker' =&gt; '1']</code>)</li>
+<li><code>default:container.runtime_mode:</code>: fallback to container parameter <code>container.runtime_mode</code></li>
+<li><code>APP_RUNTIME_MODE</code>: the ENVVAR that's set by <code>symfony/runtime</code></li>
+</ul>
+
+<p>But this is only necessary in <strong>console events</strong>!</p>
+
+<p>In 8.2 this was wrapped in a closure to make it lazy loaded,
+so it's no longer called on each request:</p>
+
+<pre><code>new DebugHandlersListener(null, fn () =&gt; $container-&gt;getEnv('bool:default::key:web:default:kernel.runtime_mode:'));
+</code></pre>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-performance-improvements">New in Symfony 8.2: Performance Improvements</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66367">PR #66367 [FrameworkBundle][HttpKernel] Skip resolving the runtime mode on web requests</a></p>
+</blockquote>
+
+<h3 id="compiled-eventdispatcher">Compiled EventDispatcher</h3>
+
+<blockquote>
+  <p>Listen very carefully, I shall compile this only once.</p>
+</blockquote>
+
+<p>In Symfony 8.1 the container calls <code>addListener()</code> on the dispatcher for ALL event listeners,
+which is a disadvantage in Classic Mode, because each request doesn't necessarily dispatch ALL the events:</p>
+
+<pre><code class="php">$instance = new EventDispatcher();
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['debug.debug_handlers_listener'] ??= new DebugHandlersListener(null, $container-&gt;getEnv('bool:default::key:web:default:kernel.runtime_mode:'))), 'configure'], 2048);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['validate_request_listener'] ??= new ValidateRequestListener()), 'onKernelRequest'], 256);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['doctrine.dbal.idle_connection_listener'] ?? self::getDoctrine_Dbal_IdleConnectionListenerService($container)), 'onKernelRequest'], 192);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['locale_listener'] ?? self::getLocaleListenerService($container)), 'setDefaultLocale'], 100);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['router_listener'] ?? self::getRouterListenerService($container)), 'onKernelRequest'], 32);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['locale_listener'] ?? self::getLocaleListenerService($container)), 'onKernelRequest'], 16);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['security.firewall'] ?? self::getSecurity_FirewallService($container)), 'configureLogoutUrlGenerator'], 8);
+$instance-&gt;addListener('kernel.request', [fn () =&gt; ($container-&gt;privates['security.firewall'] ?? self::getSecurity_FirewallService($container)), 'onKernelRequest'], 8);
+// ... 36 listeners in our app, plus 6 for the firewall's dispatcher
+</code></pre>
+
+<p>In Symfony 8,.2 the container now will create an array of events mapped to their listeners:</p>
+
+<pre><code class="php">$container-&gt;services['event_dispatcher'] = new CompiledEventDispatcher([
+    'kernel.request' =&gt; [
+        2048 =&gt; [['debug.debug_handlers_listener', 'configure']],
+        256 =&gt; [['validate_request_listener', 'onKernelRequest']],
+        192 =&gt; [['doctrine.dbal.idle_connection_listener', 'onKernelRequest']],
+        100 =&gt; [['locale_listener', 'setDefaultLocale']],
+        32 =&gt; [['router_listener', 'onKernelRequest']],
+        16 =&gt; [['locale_listener', 'onKernelRequest']],
+        8 =&gt; [['security.firewall', 'configureLogoutUrlGenerator'], ['security.firewall', 'onKernelRequest']],
+    ],
+    // ...
+], new ServiceLocator(/* ... */));
+</code></pre>
+
+<p>Since the array is not using dynamic things like closures (as it was in 8.1),
+it can be kept in shared memory with OPCache.</p>
+
+<p>They are still instantiated lazily, but this time using the ServiceLocator.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-compiled-event-dispatcher">New in Symfony 8.2: Compiled Event Dispatcher</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66122">PR #66122 [EventDispatcher] Add CompiledEventDispatcher</a></p>
+</blockquote>
+
+<p>Profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Creating the EventDispatcher</td>
+  <td align="right">1.5% (19 µs)</td>
+  <td align="right">0.1% (2 µs)</td>
+</tr>
+<tr>
+  <td><strong>All of PHP</strong></td>
+  <td align="right"><strong>1,298 µs</strong></td>
+  <td align="right"><strong>1,187 µs</strong></td>
+</tr>
+</tbody>
+</table>
+
+<p>In Worker Mode the dispatcher is created once per worker, so it makes no difference there.</p>
+
+<blockquote>
+  <p><em>Note</em>: <code>addListener()</code>, <code>addSubscriber()</code>, <code>removeListener()</code> and <code>removeSubscriber()</code>
+  are deprecated on the <code>CompiledEventDispatcher</code>:
+  listeners should be declared in the container,
+  or added to the new <code>ScopedEventDispatcher</code> that wraps it.<br>
+  <br>
+  Autowiring <code>Symfony\Component\EventDispatcher\EventDispatcherInterface</code> is deprecated too,
+  use <code>Symfony\Contracts\EventDispatcher\EventDispatcherInterface</code> if you only dispatch events.</p>
+</blockquote>
+
+<h2 id="worker-mode">Worker Mode</h2>
+
+<p>In Worker Mode the kernel and the dispatcher are only created once per worker,
+so the gains come from what runs on every request: the worker loop, the listeners and the Request.</p>
+
+<h3 id="garbage-collection-in-the-runner">Garbage Collection in the Runner</h3>
+
+<blockquote>
+  <p><a href="https://www.youtube.com/watch?v=A8b7HFUXPqk&amp;pp=ygUUbmFub3dhciBoZWxsbyB3b3JsZCA%3D">Garbage CollectooooooooOOOOOOOOOoooooooor (fix metal=true)</a></p>
+</blockquote>
+
+<p>Finally a section that benefits Worker Mode!</p>
+
+<p>To understand it we need to know a bit more about how PHP manages memory,
+more specifically how each value is assigned a "refcount" that tells PHP how many places are pointing at it:</p>
+
+<pre><code class="php">$blackadderPlan = new Cunning(); // refcount = 1
+$baldrickPlan = $blackadderPlan; // refcount = 2
+$baldrickPlan-&gt;backup = $baldrickPlan; // refcount = 3, a cycle
+unset($blackadderPlan); // refcount = 2
+$baldrickPlan = null; // refcount = 1, unreachable so cannot be freed (without the GC)
+</code></pre>
+
+<p>Once the refcount gets to 0 PHP can free memory without having to wait for the garbage collector,
+but if it goes down without reaching 0, PHP can't tell whether the value is still in use,
+or only kept alive by a reference cycle (e.g. an object pointing to itself).</p>
+
+<p>So PHP stores these values in a "root buffer", and once it holds 10,001 of them (the threshold), the GC runs automatically.
+If that run frees fewer than 100 cycles, PHP raises the threshold by 10,000 (up to 1,000,000,000),
+so apps that create few cycles end up triggering it less and less often.</p>
+
+<p>In 8.1 <code>FrankenPhpWorkerRunner::run()</code> manually calls <code>gc_collect_cycles()</code> after every request,
+so that PHP doesn't trigger it in the middle of one.</p>
+
+<p>But we've seen in the <a href="/2026/11/06/blazingly-phpast-symfony-81.html#memory-leaks">previous article</a>
+that our app frees <code>0</code> cycles, so all these collections are wasted work.</p>
+
+<p>In 8.2 it only collects when the root buffer is at least half full:</p>
+
+<pre><code class="php">        $loops = 0;
+        do {
+            $ret = frankenphp_handle_request($handler);
+
+            // ...
+
+            // Symfony 8.1
+            // gc_collect_cycles();
+
+            // Symfony 8.2:
+            if (($gc = gc_status())['roots'] &gt;= $gc['threshold'] / 2) {
+                gc_collect_cycles();
+            }
+        } while ($ret &amp;&amp; (0 &gt;= $this-&gt;loopMax || ++$loops &lt; $this-&gt;loopMax));
+</code></pre>
+
+<p>To measure it, I've profiled Worker Mode the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>.</p>
+
+<p><code>gc_collect_cycles()</code> is called by <code>FrankenPhpWorkerRunner::run()</code> itself, outside of the request handler,
+so that function's own time is the GC plus FrankenPHP's C code that hands each request over to PHP:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>FrankenPhpWorkerRunner::run()</code> itself</td>
+  <td align="right">72 µs</td>
+  <td align="right">11 µs</td>
+</tr>
+<tr>
+  <td>The request handler (unchanged)</td>
+  <td align="right">73 µs</td>
+  <td align="right">76 µs</td>
+</tr>
+<tr>
+  <td><strong>All of PHP</strong></td>
+  <td align="right"><strong>668 µs</strong></td>
+  <td align="right"><strong>558 µs</strong></td>
+</tr>
+</tbody>
+</table>
+
+<p>In our app the root buffer never goes above 69 roots,
+so skipping the collections saves 61 µs per request,
+about 9% of PHP's time in Worker Mode.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67006">PR #67006 [Runtime] Collect garbage cycles in <code>FrankenPhpWorkerRunner</code> only when needed</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66883">PR #66883 [HttpKernel] Release the services of the container when the kernel shuts down</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67179">PR #67179 [FrameworkBundle][HttpKernel] Collect garbage cycles in the callers of <code>Kernel::shutdown()</code></a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67005">PR #67005 [DependencyInjection] Reset the container when the kernel shuts down</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67253">PR #67253 [DependencyInjection][EventDispatcher][Serializer] Break the reference cycles of the event dispatcher and the serializers when the kernel shuts down</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67160">PR #67160 [DependencyInjection][HttpKernel] Collect garbage cycles in <code>KernelTestCase</code> and <code>KernelBrowser</code> only when needed</a></p>
+</blockquote>
+
+<h3 id="matched-route-log">Matched Route Log</h3>
+
+<blockquote>
+  <p><strong>Blackadder</strong>: Baldrick, where's the log message?<br>
+  <strong>Baldrick</strong>: I put it in the fire, sir.</p>
+</blockquote>
+
+<p>In 8.1, before matching the route, <code>RouterListener</code> fills the <code>RequestContext</code> with the parts of the request's URI
+(scheme, host, port, base URL, path, query string),
+and once the route is matched it logs it as follows:</p>
+
+<pre><code class="php">// Symfony 8.1, RouterListener::onKernelRequest()
+$this-&gt;logger?-&gt;info('Matched route "{route}".', [
+    'route' =&gt; $parameters['_route'] ?? 'n/a',
+    'route_parameters' =&gt; $parameters,
+    'request_uri' =&gt; $request-&gt;getUri(),
+    'method' =&gt; $request-&gt;getMethod(),
+]);
+</code></pre>
+
+<p>If we look at <code>request_uri</code> more closely,
+we'll see that <code>getUri()</code> works out all of these parts again, from the <code>Request</code>.</p>
+
+<p>It's fixed in 8.2, by reusing the <code>RequestContext</code>:</p>
+
+<pre><code class="php">// Symfony 8.2
+$this-&gt;logger?-&gt;info('Matched route "{route}".', [
+    'route' =&gt; $parameters['_route'] ?? 'n/a',
+    'route_parameters' =&gt; $parameters,
+    'request_uri' =&gt; $this-&gt;getRequestUri($request),
+    'method' =&gt; $request-&gt;getMethod(),
+]);
+</code></pre>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Building the URI of the matched route log</td>
+  <td align="right">0.9% (6 µs)</td>
+  <td align="right">0.2% (1 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67181">PR #67181 [HttpKernel] Build the URI logged for the matched route from the request context</a></p>
+</blockquote>
+
+<h3 id="error-handler-loggers">ErrorHandler Loggers</h3>
+
+<blockquote>
+  <p>It's really hard to find a new blockquote for each section!</p>
+</blockquote>
+
+<p>Symfony's ErrorHandler will log errors, and can also be configured to turn the error into an exception,
+but if that exception isn't caught then the kernel will render an error page and re-log the error.</p>
+
+<p>That's a problem, we don't want to log the same error twice, so to avoid that
+<code>DebugHandlersListener</code> removes the ErrorHandler's loggers for errors that get turned into exception :smart: .</p>
+
+<p>But Kernel Event Listeners like <code>DebugHandlersListener</code> are run on EVERY requests,
+and in 8.1 with worker mode it run unecessarily that ErrorHandler removal block:</p>
+
+<pre><code class="php">// Symfony 8.1, DebugHandlersListener::configure()
+if ($handler instanceof ErrorHandler) {
+    $handler-&gt;setExceptionHandler($this-&gt;exceptionHandler);
+    if (null !== $hasRun) {
+        $throwAt = $handler-&gt;throwAt(0) | \E_ERROR | \E_CORE_ERROR | \E_COMPILE_ERROR | \E_USER_ERROR | \E_RECOVERABLE_ERROR | \E_PARSE;
+        $loggers = [];
+
+        foreach ($handler-&gt;setLoggers([]) as $type =&gt; $log) {
+            if ($type &amp; $throwAt) {
+                $loggers[$type] = [null, $log[1]];
+            }
+        }
+
+        $handler-&gt;setLoggers($loggers);
+    }
+}
+</code></pre>
+
+<p>In 8.2, the listener remembers which ErrorHandler it has already handled, and skips removing the loggers when it's the same one:</p>
+
+<pre><code class="php">// Symfony 8.2
+if (null !== $hasRun &amp;&amp; $handler !== $this-&gt;configuredErrorHandler?-&gt;get()) {
+    $this-&gt;configuredErrorHandler = \WeakReference::create($handler);
+    // ... same as before
+}
+</code></pre>
+
+<p>Seems like a small optimisation, but surprisingly it has some impact:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>DebugHandlersListener</code></td>
+  <td align="right">2.3% (16 µs)</td>
+  <td align="right">1.0% (5 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67156">PR #67156 [HttpKernel] Filter the loggers of the error handler once instead of on every main request</a></p>
+</blockquote>
+
+<h3 id="controller-attributes">Controller Attributes</h3>
+
+<blockquote>
+  <p>Reflection, on every request, re-instantiating attributes over and over again? It's an omnishambles.</p>
+</blockquote>
+
+<p><code>ControllerAttributesListener</code> listens to <code>kernel.controller</code> (so called on every requests),
+and dispatches a dedicated event for each of the controller's attributes (<code>#[IsGranted]</code>, <code>#[Cache]</code>, etc),
+so that their listeners can act on them.</p>
+
+<p>But to do so, it needs to read them first.</p>
+
+<p>In 8.1 this was done using Reflection, by instantiating all attributes:</p>
+
+<pre><code class="php">// Symfony 8.1, ControllerEvent::getAttributes()
+$class = match (true) {
+    \is_array($this-&gt;controller) &amp;&amp; method_exists(...$this-&gt;controller) =&gt; new \ReflectionClass($this-&gt;controller[0]),
+    // ...
+};
+$attributes = [];
+
+foreach (array_merge($class?-&gt;getAttributes() ?? [], $this-&gt;controllerReflector-&gt;getAttributes()) as $attribute) {
+    if (class_exists($attribute-&gt;getName())) {
+        $attributes[] = $attribute-&gt;newInstance();
+    }
+}
+</code></pre>
+
+<p>In 8.2 during the first request the listener caches the attributes in a static array,
+and clones them for the following requests (listeners are allowed to change them):</p>
+
+<pre><code class="php">// Symfony 8.2, ControllerAttributesListener::getAttributes()
+$attributes = [];
+foreach (self::$attributesCache[$key] ??= $event-&gt;getAttributes('*') as $attribute) {
+    $attributes[] = clone $attribute;
+}
+</code></pre>
+
+<table>
+<thead>
+<tr>
+  <th><code>ControllerAttributesListener</code>, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Worker Mode</td>
+  <td align="right">3.3% (22 µs)</td>
+  <td align="right">2.4% (13 µs)</td>
+</tr>
+<tr>
+  <td>Classic Mode</td>
+  <td align="right">2.8% (36 µs)</td>
+  <td align="right">4.1% (48 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<p>We can note that in Classic Mode building that cache (about 5 µs) is a waste (we rebuild it on every requests).</p>
+
+<p>Don't panic! The other 7 µs or so aren't a slowdown of existing code:
+they're the cost of a new 8.2 feature, <a href="https://symfony.com/blog/new-in-symfony-8-2-recovering-from-controller-attribute-failures"><code>#[RecoverableAttribute]</code></a>, which the listener now supports.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67186">PR #67186 [HttpKernel] Cache the attributes and argument metadata of controllers</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/67218">PR #67218 [HttpKernel] Share the cached metadata of controllers between instances</a></p>
+</blockquote>
+
+<h3 id="request-bags">Request Bags</h3>
+
+<blockquote>
+  <p>Reflection: mostly harmless.</p>
+</blockquote>
+
+<p>Since 8.1, writing directly to the bags of a <code>Request</code> (<code>$request-&gt;query = ...</code>) triggers a deprecation,
+through a property hook:</p>
+
+<pre><code class="php">// Symfony 8.1
+public InputBag $query {
+    set {
+        trigger_deprecation('symfony/http-foundation', '8.1', 'Directly setting property "query" of "%s" is deprecated; pass query parameters as a constructor argument or call "initialize()" instead.', static::class);
+
+        $this-&gt;query = $value;
+    }
+}
+// ... same for the 6 other bags
+</code></pre>
+
+<p>But <code>Request::initialize()</code> needs to set the bags without triggering its own deprecation,
+so it went through Reflection, as <code>setRawValue()</code> writes a property without calling its hook:</p>
+
+<pre><code class="php">// Symfony 8.1
+public function initialize(array $query = [], /* ... */): void
+{
+    self::setProperty($this, 'request', new InputBag($request));
+    self::setProperty($this, 'query', new InputBag($query));
+    // ... 5 more bags
+}
+
+private static function setProperty(self $request, string $name, mixed $value): void
+{
+    static $cache;
+
+    $r = $cache[$name] ??= new \ReflectionProperty(self::class, $name);
+
+    $r-&gt;setRawValue($request, $value);
+}
+</code></pre>
+
+<p>In 8.2, <code>initialize()</code> assigns them directly, and raises a static flag that tells the hooks to skip the deprecation:</p>
+
+<pre><code class="php">// Symfony 8.2
+self::$writingBags = true;
+try {
+    $this-&gt;request = new InputBag($request);
+    $this-&gt;query = new InputBag($query);
+    // ... 5 more bags
+} finally {
+    self::$writingBags = false;
+}
+</code></pre>
+
+<p>And it's the little things like that, which make the little boosts:</p>
+
+<table>
+<thead>
+<tr>
+  <th>Worker Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>Request::createFromGlobals()</code></td>
+  <td align="right">3.4% (23 µs)</td>
+  <td align="right">3.1% (17 µs)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://github.com/symfony/symfony/pull/67172">PR #67172 [HttpFoundation] Set the bags of requests and responses without reflection</a></p>
+</blockquote>
+
+<h2 id="results">Results</h2>
+
+<p>Same setup as <a href="/2026/11/06/blazingly-phpast-symfony-81.html#results-p3">the previous article</a>:
+throttled to a quarter of a core (<code>--cpus=0.25</code>, 2 GB of RAM),
+with an Overload Test (saturated, 3 min), taking turns between the two versions:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Classic</td>
+  <td align="right">166 req/s (161, 170)</td>
+  <td align="right">187 req/s (187, 186)</td>
+  <td align="right">+12.7%</td>
+</tr>
+<tr>
+  <td>Worker</td>
+  <td align="right">618 req/s (642, 604, 608)</td>
+  <td align="right">693 req/s (722, 683, 674)</td>
+  <td align="right">+12.1%</td>
+</tr>
+</tbody>
+</table>
+
+<p>That's a time per request of:</p>
+
+<ul>
+<li><strong>Classic: 5.35 ms (-0.67 ms)</strong>, from 6.02 ms</li>
+<li><strong>Worker: 1.44 ms (-0.18 ms)</strong>, from 1.62 ms</li>
+</ul>
+
+<p>And in users handled (steps of 250 users, 5 min hold, p95 under 500 ms):</p>
+
+<table>
+<thead>
+<tr>
+  <th>Throttled locally</th>
+  <th align="right">Classic Mode</th>
+  <th align="right">Worker Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Symfony 8.1.11</td>
+  <td align="right">1,250 users</td>
+  <td align="right">5,000 users</td>
+</tr>
+<tr>
+  <td>Symfony 8.2.0</td>
+  <td align="right">1,500 users</td>
+  <td align="right">5,500 users</td>
+</tr>
+</tbody>
+</table>
+
+<p>That's one more step of 250 users in Classic Mode (+20%), and two in Worker Mode (+10%).</p>
+
+<blockquote>
+  <p><em>Note</em>: 8.1 handled one step less than in the previous article (1,500 and 5,250 users),
+  so the TL;DR chart adds these steps on top of the previous article's numbers.</p>
+</blockquote>
+
+<p>To see where the Classic Mode gain comes from, here's PHP's CPU per request
+(profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>):</p>
+
+<table>
+<thead>
+<tr>
+  <th>Classic Mode, PHP CPU per request</th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Booting the kernel</td>
+  <td align="right">128 µs</td>
+  <td align="right">77 µs</td>
+  <td align="right">51 µs</td>
+</tr>
+<tr>
+  <td>Creating the dispatcher</td>
+  <td align="right">19 µs</td>
+  <td align="right">2 µs</td>
+  <td align="right">17 µs</td>
+</tr>
+<tr>
+  <td>Handle and terminate</td>
+  <td align="right">991 µs</td>
+  <td align="right">964 µs</td>
+  <td align="right">27 µs</td>
+</tr>
+<tr>
+  <td>Runtime, sending, Excimer, etc</td>
+  <td align="right">160 µs</td>
+  <td align="right">144 µs</td>
+  <td align="right">16 µs</td>
+</tr>
+<tr>
+  <td><strong>Total</strong></td>
+  <td align="right"><strong>1,298 µs</strong></td>
+  <td align="right"><strong>1,187 µs</strong></td>
+  <td align="right"><strong>-8.6%</strong></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><em>Note</em>: The profiles are at 750 users rather than saturated like the Overload Test,
+  so the -8.6% doesn't compare directly with the +12.7%.</p>
+</blockquote>
+
+<ul>
+<li>Booting the kernel:
+
+<ul>
+<li>19 µs: the secrets vault is no longer created</li>
+<li>17 µs: the env vars no longer throw exceptions (in <code>preBoot()</code> and <code>FrameworkBundle::boot()</code>)</li>
+<li>1 µs: the bundles are instantiated on demand</li>
+</ul></li>
+<li>Creating the dispatcher:
+
+<ul>
+<li>17 µs: the <code>CompiledEventDispatcher</code></li>
+</ul></li>
+<li>Handle and terminate:
+
+<ul>
+<li>32 µs: the runtime mode is no longer resolved,
+partly offset by noise elsewhere (e.g. the DBAL Connection going from 161 to 172 µs)</li>
+</ul></li>
+</ul>
+
+<p>In Worker Mode the kernel and the dispatcher are only created once per worker,
+so the 110 µs saved per request come from elsewhere:</p>
+
+<ul>
+<li>~60 µs: the <a href="#garbage-collection-in-the-runner">garbage collection</a></li>
+<li>10 µs: the <a href="#error-handler-loggers">ErrorHandler's loggers</a> filtered once, instead of on every request</li>
+<li>9 µs: the <a href="#controller-attributes">controller attributes</a> cached, instead of read with Reflection on every request</li>
+<li>6 µs: the <a href="#request-bags">Request bags</a> set directly, instead of with Reflection</li>
+<li>5 µs: the <a href="#matched-route-log">matched route log</a> no longer calling <code>Request::getUri()</code></li>
+</ul>
+
+<p>The remaining ~20 µs is spread thin over many functions whose code didn't change, so I'd put it down to noise.</p>
+
+<p>And on the real box (see the <a href="https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md">Leaderboard</a>):</p>
+
+<table>
+<thead>
+<tr>
+  <th>On the box</th>
+  <th align="right">Users</th>
+  <th align="right">req/s</th>
+  <th align="right">p95</th>
+  <th align="right">p99</th>
+  <th align="right">Errors</th>
+  <th align="right">CPU</th>
+  <th align="right">CPU per request</th>
+  <th align="right">RAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>php-symfony-gnugat v2</td>
+  <td align="right">18,500</td>
+  <td align="right">1,809</td>
+  <td align="right">325 ms</td>
+  <td align="right">804 ms</td>
+  <td align="right">0.00%</td>
+  <td align="right">96%</td>
+  <td align="right">494 µs</td>
+  <td align="right">1,111 MB</td>
+</tr>
+<tr>
+  <td>php-symfony-gnugat v3</td>
+  <td align="right">19,000</td>
+  <td align="right">1,863</td>
+  <td align="right">253 ms</td>
+  <td align="right">608 ms</td>
+  <td align="right">0.00%</td>
+  <td align="right">92%</td>
+  <td align="right">459 µs</td>
+  <td align="right">1,090 MB</td>
+</tr>
+</tbody>
+</table>
+
+<p>That's 7% less CPU per request, with lower latencies for more users.</p>
+
+<blockquote>
+  <p><em>Note</em>: v3 isn't only the upgrade: it also drops v2's own worker loop and goes back to Symfony Runtime,
+  which registers Symfony's ErrorHandler again (see the previous article's <a href="/2026/11/06/blazingly-phpast-symfony-81.html#experiments">Experiments section</a>).</p>
+</blockquote>
+
+<p>All this goodness by just upgrading the framework!</p>
+
+<h2 id="serializer">What About the Serializer?</h2>
+
+<blockquote>
+  <p>This array is no more! It has ceased to be (copied)!</p>
+</blockquote>
+
+<p>Before JsonStreamer and DBAL took over, <a href="/2026/11/06/blazingly-phpast-symfony-81.html#results-p3">phase 3 of the previous article</a>
+was a textbook Symfony app: Doctrine entities, <code>$this-&gt;json()</code> and <code>#[MapRequestPayload]</code>,
+so the Serializer ran on every read and every write.</p>
+
+<p>Symfony 8.2 brings a batch of Serializer optimisations, so for those who'd rather not go as far as we did,
+I've upgraded phase 3 from 8.1.11 to 8.2.0 and run the same micro-benchmark:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>GET /feed</code>, Classic Mode</td>
+  <td align="right">766 µs</td>
+  <td align="right">681 µs</td>
+  <td align="right">-11%</td>
+</tr>
+<tr>
+  <td><code>GET /feed</code>, Worker Mode</td>
+  <td align="right">380 µs</td>
+  <td align="right">342 µs</td>
+  <td align="right">-10%</td>
+</tr>
+<tr>
+  <td><code>POST /posts</code>, Worker Mode</td>
+  <td align="right">199 µs</td>
+  <td align="right">187 µs</td>
+  <td align="right">-6%</td>
+</tr>
+<tr>
+  <td>Serializing the feed (20 posts)</td>
+  <td align="right">252 µs</td>
+  <td align="right">215 µs</td>
+  <td align="right">-15%</td>
+</tr>
+<tr>
+  <td>↳ reading the entities (incl. 20 <code>COUNT</code>s)</td>
+  <td align="right">133 µs</td>
+  <td align="right">133 µs</td>
+  <td align="right"></td>
+</tr>
+<tr>
+  <td>↳ the Serializer itself</td>
+  <td align="right">~119 µs</td>
+  <td align="right">~82 µs</td>
+  <td align="right">-31%</td>
+</tr>
+<tr>
+  <td>Deserializing a <code>CreatePostPayload</code></td>
+  <td align="right">4.6 µs</td>
+  <td align="right">3.4 µs</td>
+  <td align="right">-26%</td>
+</tr>
+</tbody>
+</table>
+
+<p>Serializing the feed calls the same getters on both versions (including one <code>COUNT</code> query per post for its likes),
+so the gain is the Serializer's own work, about a third faster.</p>
+
+<p>In Worker Mode that's nearly all of the 38 µs saved on <code>GET /feed</code>,
+and in Classic Mode the rest is the booting, dispatcher and env var changes from the previous sections.</p>
+
+<p>And with the Overload Test, same setup as in the <a href="#results">Results</a>, taking turns between the two versions:</p>
+
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th align="right">Symfony 8.1.11</th>
+  <th align="right">Symfony 8.2.0</th>
+  <th align="right">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Classic</td>
+  <td align="right">53 req/s (52, 53)</td>
+  <td align="right">56 req/s (56, 56)</td>
+  <td align="right">+6.7%</td>
+</tr>
+<tr>
+  <td>Worker</td>
+  <td align="right">152 req/s (152, 152)</td>
+  <td align="right">180 req/s (185, 174)</td>
+  <td align="right">+18.1%</td>
+</tr>
+</tbody>
+</table>
+
+<p>Worker Mode gains even more than our app did (+12.1%),
+because the Serializer's savings come on top of the other 8.2 changes.</p>
+
+<p>Classic Mode gains less, because a phase 3 request is much heavier
+(Doctrine ORM, 766 µs instead of 131 µs in the micro-benchmark),
+so the same booting and env var savings are a smaller part of it.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/new-in-symfony-8-2-performance-improvements#faster-apis">New in Symfony 8.2: Performance Improvements</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66383">PR #66383 [Serializer] Reduce the per-attribute overhead of normalizing objects</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66397">PR #66397 [PropertyAccess] Reduce the overhead of reading properties</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66398">PR #66398 [Serializer] Don't create a property accessor per denormalized object</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66399">PR #66399 [Serializer] Look up constructor parameters before property info when denormalizing</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66400">PR #66400 [Serializer] Don't read class files when resolving the types of constructor parameters</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66386">PR #66386 [PropertyInfo][Serializer][Validator] Warm up property info for the classes mapped by the serializer and the validator</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66401">PR #66401 [TypeInfo] Parse the class docblock once when creating a type context</a><br>
+  - <a href="https://github.com/symfony/symfony/pull/66402">PR #66402 [PropertyInfo] Create the inflector and the type resolver of <code>ReflectionExtractor</code> on first use</a></p>
+  
+  <p><em>Note</em>: JsonStreamer got faster too: its generated writers now write each object with a single concatenation,
+  and buffer lists into 8 KiB chunks instead of yielding about two chunks per property
+  (<a href="https://github.com/symfony/symfony/pull/67335">PR #67335 [JsonStreamer] Buffer writes in generated stream writers</a>).
+  That pays off on big lists, especially when streamed:
+  the app only writes one object per <code>POST /posts</code> with it, which goes from 1.08 µs to 0.94 µs.</p>
+</blockquote>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Who needs to optimise their app, when you can just wait for Symfony to do it for you?</p>
+
+<p>Jokes aside, it's great to see the framework's internals getting faster release after release,
+with every Symfony app benefiting from it for free.</p>
+
+<p>On the real box, the upgrade took the app from 18,500 to 19,000 users on the
+<a href="https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md">Leaderboard</a>,
+with 7% less CPU per request.</p>
+
+<p>So what's left? Let's profile 8.2, same setup as before, starting with Worker Mode:</p>
+
+<pre><code>All PHP samples (Worker Mode, 750 users)                        100.0%
+├── HttpKernel::handle                                           66.2%
+│   ├── routing, firewall, listeners                             21.0%
+│   │   ├── RouterListener (routing)                              8.8%
+│   │   ├── Firewall, FirewallListener (security)                 5.9%
+│   │   ├── other listeners, EventDispatcher itself               4.5%
+│   │   └── ControllerAttributesListener                          1.7%
+│   ├── GET /feed: PostController::feed                          19.2%
+│   │   ├── SQLite (Statement::execute)                          14.1%
+│   │   ├── DBAL around the query                                 3.1%
+│   │   └── JsonResponse::__construct                             2.0%
+│   ├── controller and argument resolvers, filterResponse        12.4%
+│   │   ├── filterResponse (response listeners, finishRequest)    4.5%
+│   │   ├── HttpKernel itself                                     2.8%
+│   │   ├── ArgumentResolver::getArguments                        2.8%
+│   │   └── ControllerResolver::getController                     2.3%
+│   ├── GET /posts/{id}: PostController::show                     6.9%
+│   ├── POST /posts/{id}/like: PostController::like               5.5%
+│   └── POST /posts: PostController::create                       1.3%
+└── Symfony Runtime's worker loop (outside of Symfony's kernel)  33.8%
+    ├── worker loop (FrankenPHP's C code, superglobals)          15.8%
+    ├── Response::send                                            8.9%
+    ├── Kernel::boot (resets services between requests)           5.1%
+    ├── Request::createFromGlobals                                3.1%
+    └── Kernel::terminate                                         0.8%
+</code></pre>
+
+<p>As for Classic Mode:</p>
+
+<pre><code>All PHP samples (Classic Mode, 750 users)                       100.0%
+├── HttpKernel::handle                                           80.5%
+│   ├── routing, firewall, listeners                             22.1%
+│   │   ├── other listeners, EventDispatcher itself               6.8%
+│   │   ├── RouterListener (routing)                              6.4%
+│   │   ├── Firewall, FirewallListener (security)                 5.2%
+│   │   └── ControllerAttributesListener                          3.6%
+│   ├── controller instantiation                                 18.5%
+│   │   └── DBAL Connection service                              14.5%
+│   │       └── ConnectionFactory::initializeTypes                7.4%
+│   ├── GET /feed: PostController::feed                          15.8%
+│   ├── argument resolver, filterResponse                        10.8%
+│   ├── GET /posts/{id}: PostController::show                    10.0%
+│   ├── POST /posts/{id}/like: PostController::like               2.8%
+│   └── POST /posts: PostController::create                       0.5%
+└── outside of Symfony's kernel                                  19.5%
+    ├── Kernel::preBoot, boot, getHttpKernel                      6.7%
+    ├── HttpKernelRunner::run (flushing the response)             6.6%
+    ├── Excimer (the profiler itself)                             2.1%
+    ├── Runtime, autoload                                         1.7%
+    └── Response::send, Kernel::terminate, Request                2.5%
+</code></pre>
+
+<p>Booting the kernel went from 11.3% to 6.7%, <code>%env()%</code> from 7.7% to 2.6%,
+and creating the EventDispatcher from 1.5% to 0.1%.</p>
+
+<blockquote>
+  <p><em>Note</em>: 8.1 was re-profiled in the same session, the intro's numbers are from the previous article.</p>
+</blockquote>
+
+<p>What's left to optimise is now:</p>
+
+<ul>
+<li>Worker Mode:
+
+<ul>
+<li>routing, security and the other listeners (21.0%)</li>
+<li>FrankenPHP handing each request over to PHP (15.8%)</li>
+<li>building the Request and sending the Response (12.0%)</li>
+<li>resolving the controller and its arguments, then preparing the response (12.4%)</li>
+</ul></li>
+<li>Classic Mode:
+
+<ul>
+<li>DoctrineBundle creating the DBAL Connection (14.5%), half of it registering the DBAL types (7.4%):
+that's now the biggest single cost of rebuilding the kernel on every request</li>
+<li>routing, security and the other listeners (22.1%)</li>
+<li>booting the kernel (6.7%)</li>
+</ul></li>
+</ul>
+
+<p>Looks like it's time to wait for Symfony 8.3!</p>
+]]></content>
+        </entry>
+            <entry>
             <title type="html"><![CDATA[Blazingly PHPast Symfony 8.1]]></title>
-            <link href="/2026/11/06/blazingly-phpast-symfony-81.html"/>
+            <link href="https://gnugat.github.io/2026/11/06/blazingly-phpast-symfony-81.html"/>
             <updated>2026-11-06T00:00:00+00:00</updated>
-            <id>/2026/11/06/blazingly-phpast-symfony-81.html</id>
+            <id>https://gnugat.github.io/2026/11/06/blazingly-phpast-symfony-81.html</id>
             <content type="html"><![CDATA[<p><a href="https://www.youtube.com/@arjay_the_dev">Arjay McCandless</a>, an ex Amazon Backend Engineer,
 published an interesting challenge:</p>
 
@@ -52,7 +1379,7 @@ let me remind you that FPM, Apache and Nginx are all written in C, as well as PH
   - <em>Classic</em>: Persistent Connection (+41%), No ORM (+29%), Read Model (+25%)<br>
   - <em>Worker</em>: Read Model (+58%), JsonStreamer (+40%), Plain SQL Reads (+23%)<br></p>
   
-  <p><img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), Classic Mode from 250 to 1,500" src="/images/blazingly-phpast-users-per-phase.svg" width="100%" /></p>
+  <p><img alt="Line chart of users handled per phase, throttled to a quarter of a CPU core: Worker Mode climbs from 1,000 users (p0) to 5,250 (p12), Classic Mode from 250 to 1,500" src="/images/blazingly-phpast-users-per-phase.png" width="100%" /></p>
 </blockquote>
 
 <p>Now, sharpen your attention (it's going to be a long, human made, article), and...<br>
@@ -3748,9 +5075,9 @@ Dependency Injection, Security are all things to keep.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Turn your PHP app into a standalone binary]]></title>
-            <link href="/2026/03/25/turn-you-php-app-into-a-standalone-binary.html"/>
+            <link href="https://gnugat.github.io/2026/03/25/turn-you-php-app-into-a-standalone-binary.html"/>
             <updated>2026-03-25T00:00:00+00:00</updated>
-            <id>/2026/03/25/turn-you-php-app-into-a-standalone-binary.html</id>
+            <id>https://gnugat.github.io/2026/03/25/turn-you-php-app-into-a-standalone-binary.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><em>Edit (2026-03-26): added Distribution / Upgrade section.</em></p>
 </blockquote>
@@ -4081,9 +5408,9 @@ The Homebrew tap itself is at
         </entry>
             <entry>
             <title type="html"><![CDATA[PHP-TUI]]></title>
-            <link href="/2026/03/18/xl-12-php-tui.html"/>
+            <link href="https://gnugat.github.io/2026/03/18/xl-12-php-tui.html"/>
             <updated>2026-03-18T00:00:00+00:00</updated>
-            <id>/2026/03/18/xl-12-php-tui.html</id>
+            <id>https://gnugat.github.io/2026/03/18/xl-12-php-tui.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 
@@ -5073,9 +6400,9 @@ My geek honour is therefore saved 😼.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 11: A PHP Monorepo of Apps and Packages]]></title>
-            <link href="/2026/03/04/xl-11-monorepo.html"/>
+            <link href="https://gnugat.github.io/2026/03/04/xl-11-monorepo.html"/>
             <updated>2026-03-04T00:00:00+00:00</updated>
-            <id>/2026/03/04/xl-11-monorepo.html</id>
+            <id>https://gnugat.github.io/2026/03/04/xl-11-monorepo.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 
@@ -5649,9 +6976,9 @@ a CLI tool for managing dependencies across all packages in a monorepo at once:
         </entry>
             <entry>
             <title type="html"><![CDATA[Qalin: Test Control Interface, built with modern Symfony]]></title>
-            <link href="/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html"/>
+            <link href="https://gnugat.github.io/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html"/>
             <updated>2026-02-25T00:00:00+00:00</updated>
-            <id>/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html</id>
+            <id>https://gnugat.github.io/2026/02/25/xl-10-qalin-test-control-interface-with-symfony.html</id>
             <content type="html"><![CDATA[<p>BisouLand is an eXtreme Legacy (2005 LAMP) app, an idle browser game where players
 take each other's Love Points by blowing kisses across clouds.</p>
 
@@ -6531,9 +7858,9 @@ needs, and Symfony giving us both is the point.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 9: XSS Vulnerability]]></title>
-            <link href="/2026/01/21/xl-9-xss-vulnerability.html"/>
+            <link href="https://gnugat.github.io/2026/01/21/xl-9-xss-vulnerability.html"/>
             <updated>2026-01-21T00:00:00+00:00</updated>
-            <id>/2026/01/21/xl-9-xss-vulnerability.html</id>
+            <id>https://gnugat.github.io/2026/01/21/xl-9-xss-vulnerability.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 Awakened by the sins of forgotten sanitization,
   the Cookie Burglar breaches the walls of client-side trust,
@@ -7148,9 +8475,9 @@ the most common web application attacks.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 8: From MySQL to PostgreSQL]]></title>
-            <link href="/2025/12/03/xl-8-postgresql.html"/>
+            <link href="https://gnugat.github.io/2025/12/03/xl-8-postgresql.html"/>
             <updated>2025-12-03T00:00:00+00:00</updated>
-            <id>/2025/12/03/xl-8-postgresql.html</id>
+            <id>https://gnugat.github.io/2025/12/03/xl-8-postgresql.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Legacy Executioner casts MySQL into the void of deprecated technologies,
   summoning PostgreSQL from the northern lands
@@ -8078,9 +9405,9 @@ it's possible to do all this in one single query:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 7: Rector]]></title>
-            <link href="/2025/11/26/xl-7-rector.html"/>
+            <link href="https://gnugat.github.io/2025/11/26/xl-7-rector.html"/>
             <updated>2025-11-26T00:00:00+00:00</updated>
-            <id>/2025/11/26/xl-7-rector.html</id>
+            <id>https://gnugat.github.io/2025/11/26/xl-7-rector.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 Behold Rector, the Metamorphosis Overlord,
   wielding the dark grimoire of AST manipulation to transmute ancient incantations of PHP 5.6
@@ -8643,9 +9970,9 @@ the code quality improvements you've worked so hard to achieve.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 6: From PHP 5 to PHP 8]]></title>
-            <link href="/2025/11/19/xl-6-php-8.html"/>
+            <link href="https://gnugat.github.io/2025/11/19/xl-6-php-8.html"/>
             <updated>2025-11-19T00:00:00+00:00</updated>
-            <id>/2025/11/19/xl-6-php-8.html</id>
+            <id>https://gnugat.github.io/2025/11/19/xl-6-php-8.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Migration Warlord breaks the rusted shackles of PHP 5.6,
   leading the great exodus through the valleys of breaking changes,
@@ -8983,9 +10310,9 @@ from <code>3.186</code> to <code>2.446</code></li>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 5: PDO]]></title>
-            <link href="/2025/10/22/xl-5-pdo.html"/>
+            <link href="https://gnugat.github.io/2025/10/22/xl-5-pdo.html"/>
             <updated>2025-10-22T00:00:00+01:00</updated>
-            <id>/2025/10/22/xl-5-pdo.html</id>
+            <id>https://gnugat.github.io/2025/10/22/xl-5-pdo.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Parameter Paladin storms forth from the OWASP bastion,
   raising the impenetrable shield of Prepared Statements,
@@ -9254,9 +10581,9 @@ which will provide a big performance boost as well as many security patches.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 4: Coding Standards]]></title>
-            <link href="/2025/10/01/xl-4-coding-standards.html"/>
+            <link href="https://gnugat.github.io/2025/10/01/xl-4-coding-standards.html"/>
             <updated>2025-10-01T00:00:00+01:00</updated>
-            <id>/2025/10/01/xl-4-coding-standards.html</id>
+            <id>https://gnugat.github.io/2025/10/01/xl-4-coding-standards.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Coding Standards Inquisitor rises from the sulphurous pits of Legacy Chaos,
   brandishing the iron scriptures of Style Guides,
@@ -10236,9 +11563,9 @@ The fixer is part of the following rule sets:
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 3: End to End Tests]]></title>
-            <link href="/2025/09/24/xl-3-end-to-end-tests.html"/>
+            <link href="https://gnugat.github.io/2025/09/24/xl-3-end-to-end-tests.html"/>
             <updated>2025-09-24T00:00:00+01:00</updated>
-            <id>/2025/09/24/xl-3-end-to-end-tests.html</id>
+            <id>https://gnugat.github.io/2025/09/24/xl-3-end-to-end-tests.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Beta Destroyer breaks free from the crypts of Manual Testing,
   forging unbreakable chains of End to End test scenarios,
@@ -10845,9 +12172,9 @@ and by creating an API so we can also have integration tests.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 2: Smoke Tests]]></title>
-            <link href="/2025/09/17/xl-2-smoke-tests.html"/>
+            <link href="https://gnugat.github.io/2025/09/17/xl-2-smoke-tests.html"/>
             <updated>2025-09-17T00:00:00+01:00</updated>
-            <id>/2025/09/17/xl-2-smoke-tests.html</id>
+            <id>https://gnugat.github.io/2025/09/17/xl-2-smoke-tests.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 The Quality Avenger emerges from the burning forges of Coding Standards,
   smelting the ores of Static Analysis into the moulds of Automated Testing. 🔥</p>
@@ -11366,9 +12693,9 @@ final class GetLoggedInPlayer
         </entry>
             <entry>
             <title type="html"><![CDATA[eXtreme Legacy 1: Dockerizing a 2005 LAMP app]]></title>
-            <link href="/2025/09/10/xl-1-dockerizing-2005-lamp-app.html"/>
+            <link href="https://gnugat.github.io/2025/09/10/xl-1-dockerizing-2005-lamp-app.html"/>
             <updated>2025-09-10T00:00:00+01:00</updated>
-            <id>/2025/09/10/xl-1-dockerizing-2005-lamp-app.html</id>
+            <id>https://gnugat.github.io/2025/09/10/xl-1-dockerizing-2005-lamp-app.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>🤘 From the abyssal depths of forgotten servers,
   Docker the Void-Walker awakens to drag ancient LAMP stack from their tombs,
@@ -11729,9 +13056,9 @@ function bd_connect()
         </entry>
             <entry>
             <title type="html"><![CDATA[My IDE is Vim]]></title>
-            <link href="/2025/09/03/my-ide-is-vim.html"/>
+            <link href="https://gnugat.github.io/2025/09/03/my-ide-is-vim.html"/>
             <updated>2025-09-03T00:00:00+01:00</updated>
-            <id>/2025/09/03/my-ide-is-vim.html</id>
+            <id>https://gnugat.github.io/2025/09/03/my-ide-is-vim.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>The keyboards leak molten steel, as Vim motions carve runes through silicon,
   the code prostrates itself before the LSP's omniscient eye:</p>
@@ -11931,9 +13258,9 @@ than whatever software happen to be the most popular.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[My Dotfiles]]></title>
-            <link href="/2025/08/27/my-dotfiles.html"/>
+            <link href="https://gnugat.github.io/2025/08/27/my-dotfiles.html"/>
             <updated>2025-08-27T00:00:00+01:00</updated>
-            <id>/2025/08/27/my-dotfiles.html</id>
+            <id>https://gnugat.github.io/2025/08/27/my-dotfiles.html</id>
             <content type="html"><![CDATA[<p>Through the storm of scattered settings, your <a href="https://dotfiles.github.io/">dotfiles</a>
 emerge as the lightning-born shepherds that bind chaos to your will.</p>
 
@@ -12183,9 +13510,9 @@ I hope this can inspire you to do something of your own!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[My Git Workflow]]></title>
-            <link href="/2025/08/20/my-git-workflow.html"/>
+            <link href="https://gnugat.github.io/2025/08/20/my-git-workflow.html"/>
             <updated>2025-08-20T00:00:00+01:00</updated>
-            <id>/2025/08/20/my-git-workflow.html</id>
+            <id>https://gnugat.github.io/2025/08/20/my-git-workflow.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>:</p>
   
@@ -12355,9 +13682,9 @@ which then makes it simple to undo a feature, using <code>git revert -m 1 &lt;me
         </entry>
             <entry>
             <title type="html"><![CDATA[My Symfony Makefile]]></title>
-            <link href="/2025/08/13/my-symfony-makefile.html"/>
+            <link href="https://gnugat.github.io/2025/08/13/my-symfony-makefile.html"/>
             <updated>2025-08-13T00:00:00+01:00</updated>
-            <id>/2025/08/13/my-symfony-makefile.html</id>
+            <id>https://gnugat.github.io/2025/08/13/my-symfony-makefile.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Note</strong>: Updated on 2026-02-23.</p>
 </blockquote>
@@ -12877,9 +14204,9 @@ and focus on writing code instead of remembering complex Docker commands.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[My Symfony Dockerfile]]></title>
-            <link href="/2025/08/06/my-symfony-dockerfile.html"/>
+            <link href="https://gnugat.github.io/2025/08/06/my-symfony-dockerfile.html"/>
             <updated>2025-08-06T00:00:00+01:00</updated>
-            <id>/2025/08/06/my-symfony-dockerfile.html</id>
+            <id>https://gnugat.github.io/2025/08/06/my-symfony-dockerfile.html</id>
             <content type="html"><![CDATA[<p>Dockerize your PHP / Symfony application, to eliminate "works on MY machine".</p>
 
 <p>I'm describing here a solution that ensures consistent development environment,
@@ -13243,9 +14570,9 @@ with the credentials defined in the environment variables.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[PHPUnit Best Practices (Ultimate Guide)]]></title>
-            <link href="/2025/07/31/phpunit-best-practices.html"/>
+            <link href="https://gnugat.github.io/2025/07/31/phpunit-best-practices.html"/>
             <updated>2025-07-31T00:00:00+01:00</updated>
-            <id>/2025/07/31/phpunit-best-practices.html</id>
+            <id>https://gnugat.github.io/2025/07/31/phpunit-best-practices.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Edit</strong>: brought up to date on 2026-02-27.</p>
 </blockquote>
@@ -13810,9 +15137,9 @@ final class SignUpNewPlayerCommandTest extends TestCase
         </entry>
             <entry>
             <title type="html"><![CDATA[PHP devs are Pirates]]></title>
-            <link href="/2025/01/06/php-devs-are-pirates.html"/>
+            <link href="https://gnugat.github.io/2025/01/06/php-devs-are-pirates.html"/>
             <updated>2025-01-06T00:00:00+00:00</updated>
-            <id>/2025/01/06/php-devs-are-pirates.html</id>
+            <id>https://gnugat.github.io/2025/01/06/php-devs-are-pirates.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Arrr, PHP be a cunning pirate, pilferin' ideas from other languages to stay ahead o' the fleet.
   'Tis true, PHP is no bonny innovator, but it be masterful at plunderin' and adaptin' features,
@@ -13854,9 +15181,9 @@ ecosystem?</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[My role as a Lead PHP Engineer]]></title>
-            <link href="/2024/12/09/my-role-as-a-lead-php-engineer.html"/>
+            <link href="https://gnugat.github.io/2024/12/09/my-role-as-a-lead-php-engineer.html"/>
             <updated>2024-12-09T00:00:00+00:00</updated>
-            <id>/2024/12/09/my-role-as-a-lead-php-engineer.html</id>
+            <id>https://gnugat.github.io/2024/12/09/my-role-as-a-lead-php-engineer.html</id>
             <content type="html"><![CDATA[<h2 id="about-me">About me</h2>
 
 <p>In September 2014, I left SensioLabs (the creator of the Symfony Framework)
@@ -14012,9 +15339,9 @@ became more synchronised.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Don&#039;t mock what you don&#039;t own -- phpspec isn&#039;t a test framework]]></title>
-            <link href="/2024/09/11/don-t-mock-what-you-don-t-own.html"/>
+            <link href="https://gnugat.github.io/2024/09/11/don-t-mock-what-you-don-t-own.html"/>
             <updated>2024-09-11T00:00:00+01:00</updated>
-            <id>/2024/09/11/don-t-mock-what-you-don-t-own.html</id>
+            <id>https://gnugat.github.io/2024/09/11/don-t-mock-what-you-don-t-own.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p>TL;DR: phpspec isn't a test framework. It's a code designing/modeling tool.</p>
 </blockquote>
@@ -14403,9 +15730,9 @@ something you shouldn't be doing.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[phpspec tip: don&#039;t mock SUT inputs]]></title>
-            <link href="/2024/08/19/phpspec-tip-don-t-mock-sut-inputs.html"/>
+            <link href="https://gnugat.github.io/2024/08/19/phpspec-tip-don-t-mock-sut-inputs.html"/>
             <updated>2024-08-19T00:00:00+01:00</updated>
-            <id>/2024/08/19/phpspec-tip-don-t-mock-sut-inputs.html</id>
+            <id>https://gnugat.github.io/2024/08/19/phpspec-tip-don-t-mock-sut-inputs.html</id>
             <content type="html"><![CDATA[<p>Looking at some old code of mine, I've found the following test:</p>
 
 <pre><code class="php">&lt;?php
@@ -14508,9 +15835,9 @@ class LogGeneratedMethodListenerSpec extends ObjectBehavior
         </entry>
             <entry>
             <title type="html"><![CDATA[Strategy Pattern, Symfony and autowiring]]></title>
-            <link href="/2024/08/16/strategy-pattern-symfony-autowiring.html"/>
+            <link href="https://gnugat.github.io/2024/08/16/strategy-pattern-symfony-autowiring.html"/>
             <updated>2024-08-16T00:00:00+01:00</updated>
-            <id>/2024/08/16/strategy-pattern-symfony-autowiring.html</id>
+            <id>https://gnugat.github.io/2024/08/16/strategy-pattern-symfony-autowiring.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Since Symfony 5.3</p>
   
@@ -15018,9 +16345,9 @@ in the ironically (yet aptly) named "TL;DR" section.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[PHPUnit setUp() is a lie]]></title>
-            <link href="/2024/07/03/phpunit-setup-is-a-lie.html"/>
+            <link href="https://gnugat.github.io/2024/07/03/phpunit-setup-is-a-lie.html"/>
             <updated>2024-07-03T00:00:00+01:00</updated>
-            <id>/2024/07/03/phpunit-setup-is-a-lie.html</id>
+            <id>https://gnugat.github.io/2024/07/03/phpunit-setup-is-a-lie.html</id>
             <content type="html"><![CDATA[<p><a href="https://phpunit.de/index.html">PHPUnit</a> creates as many instances a Test Class, as it has test methods.</p>
 
 <h2 id="proof-and-it-gets-worse">Proof (and it gets worse)</h2>
@@ -15269,9 +16596,9 @@ or as "executed everytime the test class is instanciated"?</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? SpecBDD]]></title>
-            <link href="/2023/04/19/chat-gpt-spec-bdd.html"/>
+            <link href="https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html"/>
             <updated>2023-04-19T00:00:00+01:00</updated>
-            <id>/2023/04/19/chat-gpt-spec-bdd.html</id>
+            <id>https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -15821,9 +17148,9 @@ the quest continues.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? Goldfish Memory]]></title>
-            <link href="/2023/04/04/chat-gpt-goldfish-memory.html"/>
+            <link href="https://gnugat.github.io/2023/04/04/chat-gpt-goldfish-memory.html"/>
             <updated>2023-04-04T00:00:00+01:00</updated>
-            <id>/2023/04/04/chat-gpt-goldfish-memory.html</id>
+            <id>https://gnugat.github.io/2023/04/04/chat-gpt-goldfish-memory.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -16022,9 +17349,9 @@ for generating content. The quest continues.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? Academic Prompt Engineering]]></title>
-            <link href="/2023/03/24/chat-gpt-academic-prompt-engineering.html"/>
+            <link href="https://gnugat.github.io/2023/03/24/chat-gpt-academic-prompt-engineering.html"/>
             <updated>2023-03-24T00:00:00+00:00</updated>
-            <id>/2023/03/24/chat-gpt-academic-prompt-engineering.html</id>
+            <id>https://gnugat.github.io/2023/03/24/chat-gpt-academic-prompt-engineering.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -16169,9 +17496,9 @@ it still seems worth exploring its potential for generating content. The quest c
         </entry>
             <entry>
             <title type="html"><![CDATA[ChatGPT: fluff or not? Prompt Engineering]]></title>
-            <link href="/2023/03/01/chat-gpt.html"/>
+            <link href="https://gnugat.github.io/2023/03/01/chat-gpt.html"/>
             <updated>2023-03-01T00:00:00+00:00</updated>
-            <id>/2023/03/01/chat-gpt.html</id>
+            <id>https://gnugat.github.io/2023/03/01/chat-gpt.html</id>
             <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
@@ -16391,9 +17718,9 @@ it still seems worth exploring its potential for generating content. The quest c
         </entry>
             <entry>
             <title type="html"><![CDATA[Short Identifier]]></title>
-            <link href="/2018/06/15/short-identifier.html"/>
+            <link href="https://gnugat.github.io/2018/06/15/short-identifier.html"/>
             <updated>2018-06-15T00:00:00+01:00</updated>
-            <id>/2018/06/15/short-identifier.html</id>
+            <id>https://gnugat.github.io/2018/06/15/short-identifier.html</id>
             <content type="html"><![CDATA[<p>Sometimes resources can be identified by one of their attributes
 (a name, title, slug) and sometimes they can't (no name, or confidential name).</p>
 
@@ -16598,9 +17925,9 @@ to the estimated first collision.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[PragmatiClean - Command Bus]]></title>
-            <link href="/2017/09/20/pragmaticlean-command-bus.html"/>
+            <link href="https://gnugat.github.io/2017/09/20/pragmaticlean-command-bus.html"/>
             <updated>2017-09-20T00:00:00+01:00</updated>
-            <id>/2017/09/20/pragmaticlean-command-bus.html</id>
+            <id>https://gnugat.github.io/2017/09/20/pragmaticlean-command-bus.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Use Command Bus pattern in your controllers, but drop the bus.</p>
 </blockquote>
@@ -16883,9 +18210,9 @@ for each Use Case in our application (so one pair per Controller action).</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[PragmatiClean - introduction]]></title>
-            <link href="/2017/09/13/pragmaticlean-introdution.html"/>
+            <link href="https://gnugat.github.io/2017/09/13/pragmaticlean-introdution.html"/>
             <updated>2017-09-13T00:00:00+01:00</updated>
-            <id>/2017/09/13/pragmaticlean-introdution.html</id>
+            <id>https://gnugat.github.io/2017/09/13/pragmaticlean-introdution.html</id>
             <content type="html"><![CDATA[<p>There are only 10 types of debates in the software world,
 <a href="https://www.amazon.co.uk/Clean-Code-Handbook-Software-Craftsmanship/dp/0132350882">Clean Code</a>
 v <a href="https://www.amazon.co.uk/Pragmatic-Programmer-Andrew-Hunt/dp/020161622X">Pragmatic Code</a>
@@ -16947,9 +18274,9 @@ and give them a twist:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Links from 2016]]></title>
-            <link href="/2017/05/24/links-from-2016.html"/>
+            <link href="https://gnugat.github.io/2017/05/24/links-from-2016.html"/>
             <updated>2017-05-24T00:00:00+01:00</updated>
-            <id>/2017/05/24/links-from-2016.html</id>
+            <id>https://gnugat.github.io/2017/05/24/links-from-2016.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Links I tweeted during 2016</p>
 </blockquote>
@@ -17177,9 +18504,9 @@ by <a href="https://medium.com/@jessitron">Jessica Kerr</a>, which was then foll
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Locating moving]]></title>
-            <link href="/2016/10/12/mars-rover-locating-moving.html"/>
+            <link href="https://gnugat.github.io/2016/10/12/mars-rover-locating-moving.html"/>
             <updated>2016-10-12T00:00:00+01:00</updated>
-            <id>/2016/10/12/mars-rover-locating-moving.html</id>
+            <id>https://gnugat.github.io/2016/10/12/mars-rover-locating-moving.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -17547,9 +18874,9 @@ don't introduce regressions.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Locating geolocation]]></title>
-            <link href="/2016/10/05/mars-rover-locating-geolocation.html"/>
+            <link href="https://gnugat.github.io/2016/10/05/mars-rover-locating-geolocation.html"/>
             <updated>2016-10-05T00:00:00+01:00</updated>
-            <id>/2016/10/05/mars-rover-locating-geolocation.html</id>
+            <id>https://gnugat.github.io/2016/10/05/mars-rover-locating-geolocation.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -17810,9 +19137,9 @@ and <code>location</code>, keeping them both separate.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Locating refactoring]]></title>
-            <link href="/2016/09/28/mars-rover-locating-refactoring.html"/>
+            <link href="https://gnugat.github.io/2016/09/28/mars-rover-locating-refactoring.html"/>
             <updated>2016-09-28T00:00:00+01:00</updated>
-            <id>/2016/09/28/mars-rover-locating-refactoring.html</id>
+            <id>https://gnugat.github.io/2016/09/28/mars-rover-locating-refactoring.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -18133,9 +19460,9 @@ third option and create this new package in the next article.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Locating handler]]></title>
-            <link href="/2016/09/21/mars-rover-locating-handler.html"/>
+            <link href="https://gnugat.github.io/2016/09/21/mars-rover-locating-handler.html"/>
             <updated>2016-09-21T00:00:00+01:00</updated>
-            <id>/2016/09/21/mars-rover-locating-handler.html</id>
+            <id>https://gnugat.github.io/2016/09/21/mars-rover-locating-handler.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -18349,9 +19676,9 @@ explicit.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Locating package]]></title>
-            <link href="/2016/09/14/mars-rover-locating-package.html"/>
+            <link href="https://gnugat.github.io/2016/09/14/mars-rover-locating-package.html"/>
             <updated>2016-09-14T00:00:00+01:00</updated>
-            <id>/2016/09/14/mars-rover-locating-package.html</id>
+            <id>https://gnugat.github.io/2016/09/14/mars-rover-locating-package.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -18530,9 +19857,9 @@ from the "read" logic, we've created a new <code>location</code> package.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Driving event]]></title>
-            <link href="/2016/09/07/mars-rover-driving-event.html"/>
+            <link href="https://gnugat.github.io/2016/09/07/mars-rover-driving-event.html"/>
             <updated>2016-09-07T00:00:00+01:00</updated>
-            <id>/2016/09/07/mars-rover-driving-event.html</id>
+            <id>https://gnugat.github.io/2016/09/07/mars-rover-driving-event.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -18834,9 +20161,9 @@ case: "Requesting the Rover's location".</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Driving instruction]]></title>
-            <link href="/2016/08/17/mars-rover-driving-instruction.html"/>
+            <link href="https://gnugat.github.io/2016/08/17/mars-rover-driving-instruction.html"/>
             <updated>2016-08-17T00:00:00+01:00</updated>
-            <id>/2016/08/17/mars-rover-driving-instruction.html</id>
+            <id>https://gnugat.github.io/2016/08/17/mars-rover-driving-instruction.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -19142,9 +20469,9 @@ allowed us to write more tests to describe all the possible values.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Driving]]></title>
-            <link href="/2016/08/10/mars-rover-driving.html"/>
+            <link href="https://gnugat.github.io/2016/08/10/mars-rover-driving.html"/>
             <updated>2016-08-10T00:00:00+01:00</updated>
-            <id>/2016/08/10/mars-rover-driving.html</id>
+            <id>https://gnugat.github.io/2016/08/10/mars-rover-driving.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
@@ -19379,9 +20706,9 @@ validation on the input.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Event Sourcing code]]></title>
-            <link href="/2016/08/03/mars-rover-event-sourcing-code.html"/>
+            <link href="https://gnugat.github.io/2016/08/03/mars-rover-event-sourcing-code.html"/>
             <updated>2016-08-03T00:00:00+01:00</updated>
-            <id>/2016/08/03/mars-rover-event-sourcing-code.html</id>
+            <id>https://gnugat.github.io/2016/08/03/mars-rover-event-sourcing-code.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to the
 <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -19692,9 +21019,9 @@ rover.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Event Sourcing package]]></title>
-            <link href="/2016/07/27/mars-rover-event-sourcing-package.html"/>
+            <link href="https://gnugat.github.io/2016/07/27/mars-rover-event-sourcing-package.html"/>
             <updated>2016-07-27T00:00:00+01:00</updated>
-            <id>/2016/07/27/mars-rover-event-sourcing-package.html</id>
+            <id>https://gnugat.github.io/2016/07/27/mars-rover-event-sourcing-package.html</id>
             <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to the
 <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -19987,9 +21314,9 @@ navigation.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Landing event]]></title>
-            <link href="/2016/07/20/mars-rover-landing-event.html"/>
+            <link href="https://gnugat.github.io/2016/07/20/mars-rover-landing-event.html"/>
             <updated>2016-07-20T00:00:00+01:00</updated>
-            <id>/2016/07/20/mars-rover-landing-event.html</id>
+            <id>https://gnugat.github.io/2016/07/20/mars-rover-landing-event.html</id>
             <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -20355,9 +21682,9 @@ package and put it in its own <code>event-sourcing</code> one.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Landing orientation]]></title>
-            <link href="/2016/07/13/mars-rover-landing-orientation.html"/>
+            <link href="https://gnugat.github.io/2016/07/13/mars-rover-landing-orientation.html"/>
             <updated>2016-07-13T00:00:00+01:00</updated>
-            <id>/2016/07/13/mars-rover-landing-orientation.html</id>
+            <id>https://gnugat.github.io/2016/07/13/mars-rover-landing-orientation.html</id>
             <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -20747,9 +22074,9 @@ it also allows us to have runnable self-checking specifications:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Landing coordinates]]></title>
-            <link href="/2016/07/06/mars-rover-landing-coordinates.html"/>
+            <link href="https://gnugat.github.io/2016/07/06/mars-rover-landing-coordinates.html"/>
             <updated>2016-07-06T00:00:00+01:00</updated>
-            <id>/2016/07/06/mars-rover-landing-coordinates.html</id>
+            <id>https://gnugat.github.io/2016/07/06/mars-rover-landing-coordinates.html</id>
             <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -21071,9 +22398,9 @@ classes for us.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Landing]]></title>
-            <link href="/2016/06/29/mars-rover-landing.html"/>
+            <link href="https://gnugat.github.io/2016/06/29/mars-rover-landing.html"/>
             <updated>2016-06-29T00:00:00+01:00</updated>
-            <id>/2016/06/29/mars-rover-landing.html</id>
+            <id>https://gnugat.github.io/2016/06/29/mars-rover-landing.html</id>
             <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -21484,9 +22811,9 @@ we'll extract <code>x</code> and <code>y</code> coordinates into their own class
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Initialization]]></title>
-            <link href="/2016/06/22/mars-rover-initialization.html"/>
+            <link href="https://gnugat.github.io/2016/06/22/mars-rover-initialization.html"/>
             <updated>2016-06-22T00:00:00+01:00</updated>
-            <id>/2016/06/22/mars-rover-initialization.html</id>
+            <id>https://gnugat.github.io/2016/06/22/mars-rover-initialization.html</id>
             <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
@@ -21709,9 +23036,9 @@ allowing us to showcase an example of Event Sourcing and TDD.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Mars Rover, Introduction]]></title>
-            <link href="/2016/06/15/mars-rover-introduction.html"/>
+            <link href="https://gnugat.github.io/2016/06/15/mars-rover-introduction.html"/>
             <updated>2016-06-15T00:00:00+01:00</updated>
-            <id>/2016/06/15/mars-rover-introduction.html</id>
+            <id>https://gnugat.github.io/2016/06/15/mars-rover-introduction.html</id>
             <content type="html"><![CDATA[<p>Welcome to this Mars Rover series where we're going to practice the followings:</p>
 
 <ul>
@@ -21922,9 +23249,9 @@ its first package: <code>navigation</code>.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Towards CQRS, Search Engine]]></title>
-            <link href="/2016/05/18/towards-cqrs-search-engine.html"/>
+            <link href="https://gnugat.github.io/2016/05/18/towards-cqrs-search-engine.html"/>
             <updated>2016-05-18T00:00:00+01:00</updated>
-            <id>/2016/05/18/towards-cqrs-search-engine.html</id>
+            <id>https://gnugat.github.io/2016/05/18/towards-cqrs-search-engine.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: A <code>Search Engine</code> component can help you get the CQRS "Query" part right.</p>
 </blockquote>
@@ -22528,9 +23855,9 @@ this.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Towards CQRS, Command Bus]]></title>
-            <link href="/2016/05/11/towards-cqrs-command-bus.html"/>
+            <link href="https://gnugat.github.io/2016/05/11/towards-cqrs-command-bus.html"/>
             <updated>2016-05-11T00:00:00+01:00</updated>
-            <id>/2016/05/11/towards-cqrs-command-bus.html</id>
+            <id>https://gnugat.github.io/2016/05/11/towards-cqrs-command-bus.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: The <code>Command Bus</code> pattern can help you get the CQRS "Command" part right.</p>
 </blockquote>
@@ -22953,9 +24280,9 @@ by <a href="https://twitter.com/UdiDahan">Udi Dahan</a></li>
         </entry>
             <entry>
             <title type="html"><![CDATA[Event Driven Architecture]]></title>
-            <link href="/2016/04/27/event-driven-architecture.html"/>
+            <link href="https://gnugat.github.io/2016/04/27/event-driven-architecture.html"/>
             <updated>2016-04-27T00:00:00+01:00</updated>
-            <id>/2016/04/27/event-driven-architecture.html</id>
+            <id>https://gnugat.github.io/2016/04/27/event-driven-architecture.html</id>
             <content type="html"><![CDATA[<p>Ever wondered how <a href="http://nginx.com/">nginx</a> outperforms <a href="https://httpd.apache.org/">Apache</a>
 or what does <a href="http://nodejs.org/">NodeJs</a> mean by "event-driven, non-blocking I/O"?</p>
 
@@ -23426,9 +24753,9 @@ can instead implement it with "polling events" in mind: nginx is using this
         </entry>
             <entry>
             <title type="html"><![CDATA[Super Speed Symfony - nginx]]></title>
-            <link href="/2016/04/20/super-speed-sf-nginx.html"/>
+            <link href="https://gnugat.github.io/2016/04/20/super-speed-sf-nginx.html"/>
             <updated>2016-04-20T00:00:00+01:00</updated>
-            <id>/2016/04/20/super-speed-sf-nginx.html</id>
+            <id>https://gnugat.github.io/2016/04/20/super-speed-sf-nginx.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Put a reverse proxy (for HTTP cache or load balancing purpose) in
   front of your application, to increase its performances.</p>
@@ -23838,9 +25165,9 @@ the client.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Super Speed Symfony - ReactPHP]]></title>
-            <link href="/2016/04/13/super-speed-sf-react-php.html"/>
+            <link href="https://gnugat.github.io/2016/04/13/super-speed-sf-react-php.html"/>
             <updated>2016-04-13T00:00:00+01:00</updated>
-            <id>/2016/04/13/super-speed-sf-react-php.html</id>
+            <id>https://gnugat.github.io/2016/04/13/super-speed-sf-react-php.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Run your application as a HTTP server to increase its performances.</p>
 </blockquote>
@@ -24358,9 +25685,9 @@ applications:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - CLI Example]]></title>
-            <link href="/2016/04/06/ultimate-symfony-cli-example.html"/>
+            <link href="https://gnugat.github.io/2016/04/06/ultimate-symfony-cli-example.html"/>
             <updated>2016-04-06T00:00:00+01:00</updated>
-            <id>/2016/04/06/ultimate-symfony-cli-example.html</id>
+            <id>https://gnugat.github.io/2016/04/06/ultimate-symfony-cli-example.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -24852,9 +26179,9 @@ them with third party libraries</li>
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Web Example]]></title>
-            <link href="/2016/03/30/ultimate-symfony-web-example.html"/>
+            <link href="https://gnugat.github.io/2016/03/30/ultimate-symfony-web-example.html"/>
             <updated>2016-03-30T00:00:00+01:00</updated>
-            <id>/2016/03/30/ultimate-symfony-web-example.html</id>
+            <id>https://gnugat.github.io/2016/03/30/ultimate-symfony-web-example.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -25584,9 +26911,9 @@ templating engine, such as Twig, from our controller.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - API Example]]></title>
-            <link href="/2016/03/24/ultimate-symfony-api-example.html"/>
+            <link href="https://gnugat.github.io/2016/03/24/ultimate-symfony-api-example.html"/>
             <updated>2016-03-24T00:00:00+00:00</updated>
-            <id>/2016/03/24/ultimate-symfony-api-example.html</id>
+            <id>https://gnugat.github.io/2016/03/24/ultimate-symfony-api-example.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -26325,9 +27652,9 @@ them with third party libraries</li>
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Skeleton]]></title>
-            <link href="/2016/03/16/ultimate-symfony-skeleton.html"/>
+            <link href="https://gnugat.github.io/2016/03/16/ultimate-symfony-skeleton.html"/>
             <updated>2016-03-16T00:00:00+00:00</updated>
-            <id>/2016/03/16/ultimate-symfony-skeleton.html</id>
+            <id>https://gnugat.github.io/2016/03/16/ultimate-symfony-skeleton.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -26761,9 +28088,9 @@ by <a href="http://williamdurand.fr/">William Durand</a></li>
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Bundle]]></title>
-            <link href="/2016/03/09/ultimate-symfony-bundle.html"/>
+            <link href="https://gnugat.github.io/2016/03/09/ultimate-symfony-bundle.html"/>
             <updated>2016-03-09T00:00:00+00:00</updated>
-            <id>/2016/03/09/ultimate-symfony-bundle.html</id>
+            <id>https://gnugat.github.io/2016/03/09/ultimate-symfony-bundle.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -27215,9 +28542,9 @@ one. It comes with the bare minimum (it follows a "add what you need" philosohpy
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Console]]></title>
-            <link href="/2016/03/02/ultimate-symfony-console.html"/>
+            <link href="https://gnugat.github.io/2016/03/02/ultimate-symfony-console.html"/>
             <updated>2016-03-02T00:00:00+00:00</updated>
-            <id>/2016/03/02/ultimate-symfony-console.html</id>
+            <id>https://gnugat.github.io/2016/03/02/ultimate-symfony-console.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -27468,9 +28795,9 @@ class SymfonyStyle
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Dependency Injection]]></title>
-            <link href="/2016/02/24/ultimate-symfony-dependency-injection.html"/>
+            <link href="https://gnugat.github.io/2016/02/24/ultimate-symfony-dependency-injection.html"/>
             <updated>2016-02-24T00:00:00+00:00</updated>
-            <id>/2016/02/24/ultimate-symfony-dependency-injection.html</id>
+            <id>https://gnugat.github.io/2016/02/24/ultimate-symfony-dependency-injection.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -28104,9 +29431,9 @@ so the number of services doesn't impact the performances of the application.</p
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Routing]]></title>
-            <link href="/2016/02/17/ultimate-symfony-routing.html"/>
+            <link href="https://gnugat.github.io/2016/02/17/ultimate-symfony-routing.html"/>
             <updated>2016-02-17T00:00:00+00:00</updated>
-            <id>/2016/02/17/ultimate-symfony-routing.html</id>
+            <id>https://gnugat.github.io/2016/02/17/ultimate-symfony-routing.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -28372,9 +29699,9 @@ class appDevUrlMatcher extends Symfony\Bundle\FrameworkBundle\Routing\Redirectab
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - Event Dispatcher]]></title>
-            <link href="/2016/02/10/ultimate-symfony-event-dispatcher.html"/>
+            <link href="https://gnugat.github.io/2016/02/10/ultimate-symfony-event-dispatcher.html"/>
             <updated>2016-02-10T00:00:00+00:00</updated>
-            <id>/2016/02/10/ultimate-symfony-event-dispatcher.html</id>
+            <id>https://gnugat.github.io/2016/02/10/ultimate-symfony-event-dispatcher.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -28805,9 +30132,9 @@ own code "Open for extension, but Close to modification"
         </entry>
             <entry>
             <title type="html"><![CDATA[The Ultimate Developer Guide to Symfony - HTTP Kernel]]></title>
-            <link href="/2016/02/03/ultimate-symfony-http-kernel.html"/>
+            <link href="https://gnugat.github.io/2016/02/03/ultimate-symfony-http-kernel.html"/>
             <updated>2016-02-03T00:00:00+00:00</updated>
-            <id>/2016/02/03/ultimate-symfony-http-kernel.html</id>
+            <id>https://gnugat.github.io/2016/02/03/ultimate-symfony-http-kernel.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -28994,9 +30321,9 @@ articles:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Links from 2015]]></title>
-            <link href="/2016/01/27/links-from-2015.html"/>
+            <link href="https://gnugat.github.io/2016/01/27/links-from-2015.html"/>
             <updated>2016-01-27T00:00:00+00:00</updated>
-            <id>/2016/01/27/links-from-2015.html</id>
+            <id>https://gnugat.github.io/2016/01/27/links-from-2015.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Links I tweeted during 2015</p>
 </blockquote>
@@ -29332,9 +30659,9 @@ change/upgrade them without friction</li>
         </entry>
             <entry>
             <title type="html"><![CDATA[Couscous]]></title>
-            <link href="/2016/01/20/couscous.html"/>
+            <link href="https://gnugat.github.io/2016/01/20/couscous.html"/>
             <updated>2016-01-20T00:00:00+00:00</updated>
-            <id>/2016/01/20/couscous.html</id>
+            <id>https://gnugat.github.io/2016/01/20/couscous.html</id>
             <content type="html"><![CDATA[<p><a href="http://couscous.io">Couscous</a> is a static site generator tool for your Github projects,
 converting all markdown files into an online documentation hosted by
 <a href="https://pages.github.com/">Github Pages</a>.</p>
@@ -29424,9 +30751,9 @@ thanks to its simplicity.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Scuplin]]></title>
-            <link href="/2016/01/15/sculpin.html"/>
+            <link href="https://gnugat.github.io/2016/01/15/sculpin.html"/>
             <updated>2016-01-15T00:00:00+00:00</updated>
-            <id>/2016/01/15/sculpin.html</id>
+            <id>https://gnugat.github.io/2016/01/15/sculpin.html</id>
             <content type="html"><![CDATA[<p>Previously using <a href="http://carew.github.io/">Carew</a>, the static website generator,
 this blog has now been migrated to <a href="http://sculpin.io">Sculpin</a>.</p>
 
@@ -29520,9 +30847,9 @@ to extend.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony Micro Framework]]></title>
-            <link href="/2015/12/23/symfony-micro-framework.html"/>
+            <link href="https://gnugat.github.io/2015/12/23/symfony-micro-framework.html"/>
             <updated>2015-12-23T00:00:00+00:00</updated>
-            <id>/2015/12/23/symfony-micro-framework.html</id>
+            <id>https://gnugat.github.io/2015/12/23/symfony-micro-framework.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TD;DR</strong>: <a href="http://symfony.com">Symfony</a> has always been able to be used as a micro
   framework.
@@ -29828,9 +31155,9 @@ be a viable alternative (they are slimer in term of dependencies and faster).</p
         </entry>
             <entry>
             <title type="html"><![CDATA[HTTP Cache]]></title>
-            <link href="/2015/11/26/http-cache.html"/>
+            <link href="https://gnugat.github.io/2015/11/26/http-cache.html"/>
             <updated>2015-11-26T00:00:00+00:00</updated>
-            <id>/2015/11/26/http-cache.html</id>
+            <id>https://gnugat.github.io/2015/11/26/http-cache.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Enable HTTP cache by setting one of the following header in your Responses:
   <code>Cache-Control</code>, <code>Expires</code>, <code>Last-Modified</code> or <code>Etag</code>.</p>
@@ -30042,9 +31369,9 @@ it with with the cached copy.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Beyond PSR-7]]></title>
-            <link href="/2015/11/11/beyond-psr7.html"/>
+            <link href="https://gnugat.github.io/2015/11/11/beyond-psr7.html"/>
             <updated>2015-11-11T00:00:00+00:00</updated>
-            <id>/2015/11/11/beyond-psr7.html</id>
+            <id>https://gnugat.github.io/2015/11/11/beyond-psr7.html</id>
             <content type="html"><![CDATA[<p><a href="http://www.php-fig.org/psr/psr-7/">PSR-7</a> is a standard providing interfaces for
 HTTP messages.</p>
 
@@ -30214,9 +31541,9 @@ that would allow to compose all those middlewares?</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[porpaginas]]></title>
-            <link href="/2015/11/05/porpaginas.html"/>
+            <link href="https://gnugat.github.io/2015/11/05/porpaginas.html"/>
             <updated>2015-11-05T00:00:00+00:00</updated>
-            <id>/2015/11/05/porpaginas.html</id>
+            <id>https://gnugat.github.io/2015/11/05/porpaginas.html</id>
             <content type="html"><![CDATA[<p>Pagination libraries like <a href="https://github.com/whiteoctober/Pagerfanta">Pagerfanta</a>
 or <a href="https://github.com/KnpLabs/KnpPaginatorBundle">KnpPaginator</a> usually require
 a <code>QueryBuilder</code>:</p>
@@ -30256,9 +31583,9 @@ The actual pagination logic is delegated to the library of our choice, using ada
         </entry>
             <entry>
             <title type="html"><![CDATA[Decouple from Decoupling]]></title>
-            <link href="/2015/10/26/decouple-from-decoupling.html"/>
+            <link href="https://gnugat.github.io/2015/10/26/decouple-from-decoupling.html"/>
             <updated>2015-10-26T00:00:00+00:00</updated>
-            <id>/2015/10/26/decouple-from-decoupling.html</id>
+            <id>https://gnugat.github.io/2015/10/26/decouple-from-decoupling.html</id>
             <content type="html"><![CDATA[<p>In the last two articles, we've seen how to decouple our application:</p>
 
 <ul>
@@ -30324,9 +31651,9 @@ when to use it depends on the context (project, team, industry, etc).</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Decouple from Libraries]]></title>
-            <link href="/2015/10/12/decouple-from-libraries.html"/>
+            <link href="https://gnugat.github.io/2015/10/12/decouple-from-libraries.html"/>
             <updated>2015-10-12T00:00:00+01:00</updated>
-            <id>/2015/10/12/decouple-from-libraries.html</id>
+            <id>https://gnugat.github.io/2015/10/12/decouple-from-libraries.html</id>
             <content type="html"><![CDATA[<p>Libraries are similar to frameworks: they solve infrastructure problems (e.g.
 requesting remote endpoints or querying databases). They also don't directly
 add any value to our projects: the business need will not be fulfilled by
@@ -30922,9 +32249,9 @@ it can be worth it to protect ourselves from external changes.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Decouple from Frameworks]]></title>
-            <link href="/2015/09/30/decouple-from-frameworks.html"/>
+            <link href="https://gnugat.github.io/2015/09/30/decouple-from-frameworks.html"/>
             <updated>2015-09-30T00:00:00+01:00</updated>
-            <id>/2015/09/30/decouple-from-frameworks.html</id>
+            <id>https://gnugat.github.io/2015/09/30/decouple-from-frameworks.html</id>
             <content type="html"><![CDATA[<p>Frameworks solve infrastructure problems, for example how to create a HTTP or CLI application.
 While necessary, those concerns don't add any value to your project: the business
 need will not be fulfilled by creating an empty application.</p>
@@ -31516,9 +32843,9 @@ by <a href="https://twitter.com/mrkrstphr">Kristopher Wilson</a></li>
         </entry>
             <entry>
             <title type="html"><![CDATA[PHPUnit with phpspec]]></title>
-            <link href="/2015/09/23/phpunit-with-phpspec.html"/>
+            <link href="https://gnugat.github.io/2015/09/23/phpunit-with-phpspec.html"/>
             <updated>2015-09-23T00:00:00+01:00</updated>
-            <id>/2015/09/23/phpunit-with-phpspec.html</id>
+            <id>https://gnugat.github.io/2015/09/23/phpunit-with-phpspec.html</id>
             <content type="html"><![CDATA[<p><a href="https://phpunit.de/">PHPUnit</a> is a port of <a href="http://junit.org/">jUnit</a>, its name
 might be deceptive: it allows you to write any type of tests (unit, but also functional,
 system, integration, end to end, acceptance, etc).</p>
@@ -31825,9 +33152,9 @@ class SaveNewQuoteTest extends PHPUnit_Framework_TestCase
         </entry>
             <entry>
             <title type="html"><![CDATA[Tactician]]></title>
-            <link href="/2015/09/09/tactician.html"/>
+            <link href="https://gnugat.github.io/2015/09/09/tactician.html"/>
             <updated>2015-09-09T00:00:00+01:00</updated>
-            <id>/2015/09/09/tactician.html</id>
+            <id>https://gnugat.github.io/2015/09/09/tactician.html</id>
             <content type="html"><![CDATA[<p>Just like <a href="/2015/08/04/simple-bus.html">SimpleBus</a>,
 <a href="https://tactician.thephpleague.com/">Tactician</a> is a lightweight library created by
 <a href="http://rosstuck.com/">Ross Tuck</a> allowing you to use the Command Bus design pattern
@@ -31963,9 +33290,9 @@ the "good" way or the "pragmatic" way (if you don't choose wisely, then shame on
         </entry>
             <entry>
             <title type="html"><![CDATA[Command/Query Responsibility Segregation]]></title>
-            <link href="/2015/08/25/cqrs.html"/>
+            <link href="https://gnugat.github.io/2015/08/25/cqrs.html"/>
             <updated>2015-08-25T00:00:00+01:00</updated>
-            <id>/2015/08/25/cqrs.html</id>
+            <id>https://gnugat.github.io/2015/08/25/cqrs.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: CQRS is about not mixing "read" and "write" logic. You can use patterns
   like a Repostiory / Search Engine and Command Bus to help you achieve this.</p>
@@ -32178,9 +33505,9 @@ even if, like every principles, it cannot be applied everywhere.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Diactoros (PSR-7)]]></title>
-            <link href="/2015/08/07/diactoros-psr7.html"/>
+            <link href="https://gnugat.github.io/2015/08/07/diactoros-psr7.html"/>
             <updated>2015-08-07T00:00:00+01:00</updated>
-            <id>/2015/08/07/diactoros-psr7.html</id>
+            <id>https://gnugat.github.io/2015/08/07/diactoros-psr7.html</id>
             <content type="html"><![CDATA[<p><a href="https://github.com/zendframework/zend-diactoros">Zend Diactoros</a> is a lightweight
 library providing implementations for <a href="http://www.php-fig.org/psr/psr-7/">PSR-7 interfaces</a>.</p>
 
@@ -32286,9 +33613,9 @@ used in <a href="http://symfony.com/blog/psr-7-support-in-symfony-is-here">Symfo
         </entry>
             <entry>
             <title type="html"><![CDATA[Pomm Foundation]]></title>
-            <link href="/2015/08/06/pomm-foundation.html"/>
+            <link href="https://gnugat.github.io/2015/08/06/pomm-foundation.html"/>
             <updated>2015-08-06T00:00:00+01:00</updated>
-            <id>/2015/08/06/pomm-foundation.html</id>
+            <id>https://gnugat.github.io/2015/08/06/pomm-foundation.html</id>
             <content type="html"><![CDATA[<p><a href="http://www.pomm-project.org/">Pomm</a> is an interresting alternative to Doctrine
 (<a href="http://docs.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/introduction.html">DBAL</a>
 or <a href="http://docs.doctrine-project.org/projects/doctrine-orm/en/latest/tutorials/getting-started.html">ORM</a>), it specializes in one database vendor: <a href="http://www.postgresql.org/docs/9.4/static/intro-whatis.html">PostgreSQL</a>.</p>
@@ -32362,9 +33689,9 @@ so if you're using PostgresSQL and don't need an ORM, you can give it a try!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[phinx]]></title>
-            <link href="/2015/08/05/phinx.html"/>
+            <link href="https://gnugat.github.io/2015/08/05/phinx.html"/>
             <updated>2015-08-05T00:00:00+01:00</updated>
-            <id>/2015/08/05/phinx.html</id>
+            <id>https://gnugat.github.io/2015/08/05/phinx.html</id>
             <content type="html"><![CDATA[<p><a href="https://phinx.org/">phinx</a> is a lightweight migration library, completly decoupled
 from any framework and libraries. In its most simple form, it allows you to write SQL
 statements to upgrade and downgrade your schema, or insert / delete data.</p>
@@ -32505,9 +33832,9 @@ coupled to any framework and it doesn't require any integration.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Simple Bus]]></title>
-            <link href="/2015/08/04/simple-bus.html"/>
+            <link href="https://gnugat.github.io/2015/08/04/simple-bus.html"/>
             <updated>2015-08-04T00:00:00+01:00</updated>
-            <id>/2015/08/04/simple-bus.html</id>
+            <id>https://gnugat.github.io/2015/08/04/simple-bus.html</id>
             <content type="html"><![CDATA[<p><a href="http://simplebus.github.io/MessageBus/">Simple Bus</a> is a lightweight library
 created by <a href="https://twitter.com/matthiasnoback">Matthias Noback</a> allowing you to
 use the Command Bus design pattern in your applications.</p>
@@ -32692,9 +34019,9 @@ about CQRS: <a href="https://speakerdeck.com/richardmiller/avoiding-the-mud">Avo
         </entry>
             <entry>
             <title type="html"><![CDATA[phpspec]]></title>
-            <link href="/2015/08/03/phpspec.html"/>
+            <link href="https://gnugat.github.io/2015/08/03/phpspec.html"/>
             <updated>2015-08-03T00:00:00+01:00</updated>
-            <id>/2015/08/03/phpspec.html</id>
+            <id>https://gnugat.github.io/2015/08/03/phpspec.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is kept up to date.</p>
 </blockquote>
@@ -33047,9 +34374,9 @@ it to a collaborator you have two choices:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony Differently - part 3: Conclusion]]></title>
-            <link href="/2015/08/02/sf-differently-part-3-conclusion.html"/>
+            <link href="https://gnugat.github.io/2015/08/02/sf-differently-part-3-conclusion.html"/>
             <updated>2015-08-02T00:00:00+01:00</updated>
-            <id>/2015/08/02/sf-differently-part-3-conclusion.html</id>
+            <id>https://gnugat.github.io/2015/08/02/sf-differently-part-3-conclusion.html</id>
             <content type="html"><![CDATA[<p>This series isn't really working for me, so I've decided to conclude it prematurely.
 Have a look at the first ones:</p>
 
@@ -33128,9 +34455,9 @@ called.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony Differently - part 2: Bootstrap]]></title>
-            <link href="/2015/06/10/sf-differently-part-2-bootstrap.html"/>
+            <link href="https://gnugat.github.io/2015/06/10/sf-differently-part-2-bootstrap.html"/>
             <updated>2015-06-10T00:00:00+01:00</updated>
-            <id>/2015/06/10/sf-differently-part-2-bootstrap.html</id>
+            <id>https://gnugat.github.io/2015/06/10/sf-differently-part-2-bootstrap.html</id>
             <content type="html"><![CDATA[<p>This is the second article of the <a href="https://symfony.com">Symfony</a> Differently series,
 Have a look at the first one: <a href="/2015/06/03/sf-differently-part-1-introduction.html">Introduction</a>.</p>
 
@@ -33541,9 +34868,9 @@ application in the future, we've chosen to stay consistent with the rest.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony Differently - part 1: Introduction]]></title>
-            <link href="/2015/06/03/sf-differently-part-1-introduction.html"/>
+            <link href="https://gnugat.github.io/2015/06/03/sf-differently-part-1-introduction.html"/>
             <updated>2015-06-03T00:00:00+01:00</updated>
-            <id>/2015/06/03/sf-differently-part-1-introduction.html</id>
+            <id>https://gnugat.github.io/2015/06/03/sf-differently-part-1-introduction.html</id>
             <content type="html"><![CDATA[<p><a href="https://symfony.com">Symfony</a> is an amazing HTTP framework which powers
 <a href="http://labs.octivi.com/handling-1-billion-requests-a-week-with-symfony2/">high traffic websites</a>.
 Performance shouldn't be a concern when first creating a website, because between
@@ -33683,9 +35010,9 @@ want to read <a href="http://martinfowler.com/bliki/MonolithFirst.html">the foll
         </entry>
             <entry>
             <title type="html"><![CDATA[SpecGen v0.3]]></title>
-            <link href="/2015/05/28/spec-gen-0-3.html"/>
+            <link href="https://gnugat.github.io/2015/05/28/spec-gen-0-3.html"/>
             <updated>2015-05-28T00:00:00+01:00</updated>
-            <id>/2015/05/28/spec-gen-0-3.html</id>
+            <id>https://gnugat.github.io/2015/05/28/spec-gen-0-3.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> v0.3 inserts a property for each constructor argument.</p>
 </blockquote>
@@ -33844,9 +35171,9 @@ probably be about using it for collaborators.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[SpecGen v0.2]]></title>
-            <link href="/2015/05/20/spec-gen-0-2.html"/>
+            <link href="https://gnugat.github.io/2015/05/20/spec-gen-0-2.html"/>
             <updated>2015-05-20T00:00:00+01:00</updated>
-            <id>/2015/05/20/spec-gen-0-2.html</id>
+            <id>https://gnugat.github.io/2015/05/20/spec-gen-0-2.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> v0.2 inserts use statements.</p>
 </blockquote>
@@ -34036,9 +35363,9 @@ of a new generator: insertion of properties when the method is a constructor.</p
         </entry>
             <entry>
             <title type="html"><![CDATA[Memio SpecGen v0.1]]></title>
-            <link href="/2015/05/13/memio-spec-gen.html"/>
+            <link href="https://gnugat.github.io/2015/05/13/memio-spec-gen.html"/>
             <updated>2015-05-13T00:00:00+01:00</updated>
-            <id>/2015/05/13/memio-spec-gen.html</id>
+            <id>https://gnugat.github.io/2015/05/13/memio-spec-gen.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> is a <a href="http://phpspec.net">phpspec</a>
   extension that improves its code generator. Currently available: type hinted method arguments.</p>
@@ -34361,9 +35688,9 @@ generation.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Memio v1.0]]></title>
-            <link href="/2015/05/06/memio.html"/>
+            <link href="https://gnugat.github.io/2015/05/06/memio.html"/>
             <updated>2015-05-06T00:00:00+01:00</updated>
-            <id>/2015/05/06/memio.html</id>
+            <id>https://gnugat.github.io/2015/05/06/memio.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="http://memio.github.io/memio">Memio</a> is a PHP code generator library,
   the main repository provides integration with Twig templates, but by using the
@@ -34552,9 +35879,9 @@ code generator.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Memio Pretty Printer]]></title>
-            <link href="/2015/04/29/memio-pretty-printer.html"/>
+            <link href="https://gnugat.github.io/2015/04/29/memio-pretty-printer.html"/>
             <updated>2015-04-29T00:00:00+01:00</updated>
-            <id>/2015/04/29/memio-pretty-printer.html</id>
+            <id>https://gnugat.github.io/2015/04/29/memio-pretty-printer.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/pretty-printer">PrettyPrinter</a> converts a
   <a href="http://github.com/memio/model">Model</a> into its PHP code (returns a string),
@@ -34742,9 +36069,9 @@ but we can install Memio's TwigTemplateEngine package .</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Memio validator and linter]]></title>
-            <link href="/2015/04/22/memio-validator-linter.html"/>
+            <link href="https://gnugat.github.io/2015/04/22/memio-validator-linter.html"/>
             <updated>2015-04-22T00:00:00+01:00</updated>
-            <id>/2015/04/22/memio-validator-linter.html</id>
+            <id>https://gnugat.github.io/2015/04/22/memio-validator-linter.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Write <a href="http://github.com/memio/validator">constraints</a> to check
   <a href="http://github.com/memio/model">models</a> integrity.
@@ -34903,9 +36230,9 @@ are valid. Linter is a set of constraints ready to use, allowing to prevent synt
         </entry>
             <entry>
             <title type="html"><![CDATA[Memio models]]></title>
-            <link href="/2015/04/15/memio-models.html"/>
+            <link href="https://gnugat.github.io/2015/04/15/memio-models.html"/>
             <updated>2015-04-15T00:00:00+01:00</updated>
-            <id>/2015/04/15/memio-models.html</id>
+            <id>https://gnugat.github.io/2015/04/15/memio-models.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Describe code by building <a href="http://github.com/memio/model">models</a>.</p>
 </blockquote>
@@ -35062,9 +36389,9 @@ function phpspec_generator($methodName, array $arguments) {
         </entry>
             <entry>
             <title type="html"><![CDATA[Introducing Memio, code generator]]></title>
-            <link href="/2015/04/08/introducing-memio-code-generator.html"/>
+            <link href="https://gnugat.github.io/2015/04/08/introducing-memio-code-generator.html"/>
             <updated>2015-04-08T00:00:00+01:00</updated>
-            <id>/2015/04/08/introducing-memio-code-generator.html</id>
+            <id>https://gnugat.github.io/2015/04/08/introducing-memio-code-generator.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Work in Progress: Memio, a library for PHP code generation.</p>
 </blockquote>
@@ -35189,9 +36516,9 @@ by <a href="https://github.com/webmozart">webmozart</a>).</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Hello World, best practices - part 1.1.1]]></title>
-            <link href="/2015/04/01/hello-world-best-practices.html"/>
+            <link href="https://gnugat.github.io/2015/04/01/hello-world-best-practices.html"/>
             <updated>2015-04-01T00:00:00+01:00</updated>
-            <id>/2015/04/01/hello-world-best-practices.html</id>
+            <id>https://gnugat.github.io/2015/04/01/hello-world-best-practices.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Happy April Fool joke!</p>
 </blockquote>
@@ -35255,9 +36582,9 @@ to change it afterwards, if the need comes (and it usually will: requirements ar
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 3.3: Consuming, remote calls]]></title>
-            <link href="/2015/03/25/sf-ws-part-3-3-consuming-remote.html"/>
+            <link href="https://gnugat.github.io/2015/03/25/sf-ws-part-3-3-consuming-remote.html"/>
             <updated>2015-03-25T00:00:00+00:00</updated>
-            <id>/2015/03/25/sf-ws-part-3-3-consuming-remote.html</id>
+            <id>https://gnugat.github.io/2015/03/25/sf-ws-part-3-3-consuming-remote.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -35612,9 +36939,9 @@ those should each have their own series of article :) .</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 3.2: Consuming, Guzzle]]></title>
-            <link href="/2015/03/18/sf-ws-part-3-2-consuming-guzzle.html"/>
+            <link href="https://gnugat.github.io/2015/03/18/sf-ws-part-3-2-consuming-guzzle.html"/>
             <updated>2015-03-18T00:00:00+00:00</updated>
-            <id>/2015/03/18/sf-ws-part-3-2-consuming-guzzle.html</id>
+            <id>https://gnugat.github.io/2015/03/18/sf-ws-part-3-2-consuming-guzzle.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -36127,9 +37454,9 @@ really need.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 3.1: Consuming, RequestHandler]]></title>
-            <link href="/2015/03/11/sf-ws-part-3-1-consuming-request-handler.html"/>
+            <link href="https://gnugat.github.io/2015/03/11/sf-ws-part-3-1-consuming-request-handler.html"/>
             <updated>2015-03-11T00:00:00+00:00</updated>
-            <id>/2015/03/11/sf-ws-part-3-1-consuming-request-handler.html</id>
+            <id>https://gnugat.github.io/2015/03/11/sf-ws-part-3-1-consuming-request-handler.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -36548,9 +37875,9 @@ implementations (yes, more than one!).</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 2.3: Creation, refactoring]]></title>
-            <link href="/2015/03/04/sf-ws-part-2-3-creation-refactoring.html"/>
+            <link href="https://gnugat.github.io/2015/03/04/sf-ws-part-2-3-creation-refactoring.html"/>
             <updated>2015-03-04T00:00:00+00:00</updated>
-            <id>/2015/03/04/sf-ws-part-2-3-creation-refactoring.html</id>
+            <id>https://gnugat.github.io/2015/03/04/sf-ws-part-2-3-creation-refactoring.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -37158,9 +38485,9 @@ who'd like to practice:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 2.2: Creation, the pragmatic way]]></title>
-            <link href="/2015/01/28/sf-ws-part-2-2-creation-pragmatic.html"/>
+            <link href="https://gnugat.github.io/2015/01/28/sf-ws-part-2-2-creation-pragmatic.html"/>
             <updated>2015-01-28T00:00:00+00:00</updated>
-            <id>/2015/01/28/sf-ws-part-2-2-creation-pragmatic.html</id>
+            <id>https://gnugat.github.io/2015/01/28/sf-ws-part-2-2-creation-pragmatic.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -37836,9 +39163,9 @@ where everything is hard to read, impossible to test and expensive to change.</p
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 2.1: Creation bootstrap]]></title>
-            <link href="/2015/01/21/sf-ws-part-2-1-creation-bootstrap.html"/>
+            <link href="https://gnugat.github.io/2015/01/21/sf-ws-part-2-1-creation-bootstrap.html"/>
             <updated>2015-01-21T00:00:00+00:00</updated>
-            <id>/2015/01/21/sf-ws-part-2-1-creation-bootstrap.html</id>
+            <id>https://gnugat.github.io/2015/01/21/sf-ws-part-2-1-creation-bootstrap.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -38199,9 +39526,9 @@ we'll create the first endpoint, the creation of profiles, using a pragmatic app
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony / Web Services - part 1: Introduction]]></title>
-            <link href="/2015/01/14/sf-ws-part-1-introduction.html"/>
+            <link href="https://gnugat.github.io/2015/01/14/sf-ws-part-1-introduction.html"/>
             <updated>2015-01-14T00:00:00+00:00</updated>
-            <id>/2015/01/14/sf-ws-part-1-introduction.html</id>
+            <id>https://gnugat.github.io/2015/01/14/sf-ws-part-1-introduction.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -38309,9 +39636,9 @@ we'll see how to build such web service.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Links from 2014]]></title>
-            <link href="/2015/01/07/links-from-2014.html"/>
+            <link href="https://gnugat.github.io/2015/01/07/links-from-2014.html"/>
             <updated>2015-01-07T00:00:00+00:00</updated>
-            <id>/2015/01/07/links-from-2014.html</id>
+            <id>https://gnugat.github.io/2015/01/07/links-from-2014.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Links I tweeted during 2014</p>
 </blockquote>
@@ -38566,9 +39893,9 @@ http://aslakhellesoy.com/post/11055981222/the-training-wheels-came-off
         </entry>
             <entry>
             <title type="html"><![CDATA[Semantic Versioning]]></title>
-            <link href="/2014/12/17/semantic-versioning.html"/>
+            <link href="https://gnugat.github.io/2014/12/17/semantic-versioning.html"/>
             <updated>2014-12-17T00:00:00+00:00</updated>
-            <id>/2014/12/17/semantic-versioning.html</id>
+            <id>https://gnugat.github.io/2014/12/17/semantic-versioning.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: A library's public API can be: fully qualified class names,
   object's types, exceptions, method names and arguments.</p>
@@ -38712,9 +40039,9 @@ private classes) are part of the public API.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Keep It Simple and Git]]></title>
-            <link href="/2014/12/10/keep-it-simple-and-git.html"/>
+            <link href="https://gnugat.github.io/2014/12/10/keep-it-simple-and-git.html"/>
             <updated>2014-12-10T00:00:00+00:00</updated>
-            <id>/2014/12/10/keep-it-simple-and-git.html</id>
+            <id>https://gnugat.github.io/2014/12/10/keep-it-simple-and-git.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Branch only from master, merge back when done and immediately deploy.</p>
 </blockquote>
@@ -38816,9 +40143,9 @@ git push --tags
         </entry>
             <entry>
             <title type="html"><![CDATA[Lightweight console library]]></title>
-            <link href="/2014/12/03/lightweight-console-lib.html"/>
+            <link href="https://gnugat.github.io/2014/12/03/lightweight-console-lib.html"/>
             <updated>2014-12-03T00:00:00+00:00</updated>
-            <id>/2014/12/03/lightweight-console-lib.html</id>
+            <id>https://gnugat.github.io/2014/12/03/lightweight-console-lib.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
@@ -39082,9 +40409,9 @@ from an array could improve the situation.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Find all available Fully Qualified ClassNames]]></title>
-            <link href="/2014/11/26/find-all-available-fqcn.html"/>
+            <link href="https://gnugat.github.io/2014/11/26/find-all-available-fqcn.html"/>
             <updated>2014-11-26T00:00:00+00:00</updated>
-            <id>/2014/11/26/find-all-available-fqcn.html</id>
+            <id>https://gnugat.github.io/2014/11/26/find-all-available-fqcn.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="https://github.com/gnugat/nomo-spaco">Nomo Spaco</a> finds a given
   project's PHP files, and read them to give you the available Fully Qualified
@@ -39213,9 +40540,9 @@ provides you with a package, so you don't have to copy paste anything :) .</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Read it Later]]></title>
-            <link href="/2014/11/21/read-it-later.html"/>
+            <link href="https://gnugat.github.io/2014/11/21/read-it-later.html"/>
             <updated>2014-11-21T00:00:00+00:00</updated>
-            <id>/2014/11/21/read-it-later.html</id>
+            <id>https://gnugat.github.io/2014/11/21/read-it-later.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Use <a href="https://ifttt.com/">IFTTT</a> and <a href="http://getpocket.com/">Pocket</a>
   to read tweets, blogs and stuff later (in a commute, in the loo, anywhere).</p>
@@ -39292,9 +40619,9 @@ questions/comments if you have nay :) .</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony2 - Quick functional tests]]></title>
-            <link href="/2014/11/15/sf2-quick-functional-tests.html"/>
+            <link href="https://gnugat.github.io/2014/11/15/sf2-quick-functional-tests.html"/>
             <updated>2014-11-15T00:00:00+00:00</updated>
-            <id>/2014/11/15/sf2-quick-functional-tests.html</id>
+            <id>https://gnugat.github.io/2014/11/15/sf2-quick-functional-tests.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Only check the status and exit code, don't use the given <code>TestCase</code>.</p>
 </blockquote>
@@ -39470,9 +40797,9 @@ write functional tests without any effort.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Redaktilo 1.3]]></title>
-            <link href="/2014/11/06/redaktilo-1-3.html"/>
+            <link href="https://gnugat.github.io/2014/11/06/redaktilo-1-3.html"/>
             <updated>2014-11-06T00:00:00+00:00</updated>
-            <id>/2014/11/06/redaktilo-1-3.html</id>
+            <id>https://gnugat.github.io/2014/11/06/redaktilo-1-3.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="https://github.com/gnugat/redaktilo">Redaktilo</a> is a library
   which wraps array manipulation to make it feel like using a text editor.</p>
@@ -39703,9 +41030,9 @@ maturity point.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony2 Bundle, standalone]]></title>
-            <link href="/2014/10/29/sf2-bundle-standalone.html"/>
+            <link href="https://gnugat.github.io/2014/10/29/sf2-bundle-standalone.html"/>
             <updated>2014-10-29T00:00:00+00:00</updated>
-            <id>/2014/10/29/sf2-bundle-standalone.html</id>
+            <id>https://gnugat.github.io/2014/10/29/sf2-bundle-standalone.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: Create an empty application in your bundle to allow people to test
   it (manually or automatically) outside of an actual application.</p>
@@ -40135,9 +41462,9 @@ many advantages as it enables demonstrations and simple automated tests.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[PHP array manipulation]]></title>
-            <link href="/2014/10/15/php-array-manipulation.html"/>
+            <link href="https://gnugat.github.io/2014/10/15/php-array-manipulation.html"/>
             <updated>2014-10-15T00:00:00+01:00</updated>
-            <id>/2014/10/15/php-array-manipulation.html</id>
+            <id>https://gnugat.github.io/2014/10/15/php-array-manipulation.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>TL;DR</strong>: <a href="https://github.com/gnugat/redaktilo">Redaktilo</a> provides a nice
   API to manipulate array of lines (insert, replace, go to line, etc).</p>
@@ -40636,9 +41963,9 @@ you.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - Conclusion]]></title>
-            <link href="/2014/10/08/master-sf2-conclusion.html"/>
+            <link href="https://gnugat.github.io/2014/10/08/master-sf2-conclusion.html"/>
             <updated>2014-10-08T00:00:00+01:00</updated>
-            <id>/2014/10/08/master-sf2-conclusion.html</id>
+            <id>https://gnugat.github.io/2014/10/08/master-sf2-conclusion.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -40723,9 +42050,9 @@ before anything else. Here's a short selection of its available components:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - part 6: Annotations]]></title>
-            <link href="/2014/09/10/master-sf2-part-6-annotations.html"/>
+            <link href="https://gnugat.github.io/2014/09/10/master-sf2-part-6-annotations.html"/>
             <updated>2014-09-10T00:00:00+01:00</updated>
-            <id>/2014/09/10/master-sf2-part-6-annotations.html</id>
+            <id>https://gnugat.github.io/2014/09/10/master-sf2-part-6-annotations.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -40989,9 +42316,9 @@ git commit -m 'Used annotations'
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - part 5: Events]]></title>
-            <link href="/2014/09/03/master-sf2-part-5-events.html"/>
+            <link href="https://gnugat.github.io/2014/09/03/master-sf2-part-5-events.html"/>
             <updated>2014-09-03T00:00:00+01:00</updated>
-            <id>/2014/09/03/master-sf2-part-5-events.html</id>
+            <id>https://gnugat.github.io/2014/09/03/master-sf2-part-5-events.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -41342,9 +42669,9 @@ code we cannot know that submitted JSON has been handled, we lose explicitness.<
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - part 4: Doctrine]]></title>
-            <link href="/2014/08/27/master-sf2-part-4-doctrine.html"/>
+            <link href="https://gnugat.github.io/2014/08/27/master-sf2-part-4-doctrine.html"/>
             <updated>2014-08-27T00:00:00+01:00</updated>
-            <id>/2014/08/27/master-sf2-part-4-doctrine.html</id>
+            <id>https://gnugat.github.io/2014/08/27/master-sf2-part-4-doctrine.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -41791,9 +43118,9 @@ a standalone library allowing you to deploy database changes, it even has
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - part 3: Services]]></title>
-            <link href="/2014/08/22/master-sf2-part-3-services.html"/>
+            <link href="https://gnugat.github.io/2014/08/22/master-sf2-part-3-services.html"/>
             <updated>2014-08-22T00:00:00+01:00</updated>
-            <id>/2014/08/22/master-sf2-part-3-services.html</id>
+            <id>https://gnugat.github.io/2014/08/22/master-sf2-part-3-services.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -42338,9 +43665,9 @@ that "Dependency Injection" is just a fancy term for "passing arguments".</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - part 2: Test Driven Development]]></title>
-            <link href="/2014/08/13/master-sf2-part-2-tdd.html"/>
+            <link href="https://gnugat.github.io/2014/08/13/master-sf2-part-2-tdd.html"/>
             <updated>2014-08-13T00:00:00+01:00</updated>
-            <id>/2014/08/13/master-sf2-part-2-tdd.html</id>
+            <id>https://gnugat.github.io/2014/08/13/master-sf2-part-2-tdd.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -42592,9 +43919,9 @@ demonstrated how quick and simple it is to implement the first User Story
         </entry>
             <entry>
             <title type="html"><![CDATA[Master Symfony2 - part 1: Bootstraping]]></title>
-            <link href="/2014/08/05/master-sf2-part-1-bootstraping.html"/>
+            <link href="https://gnugat.github.io/2014/08/05/master-sf2-part-1-bootstraping.html"/>
             <updated>2014-08-05T00:00:00+01:00</updated>
-            <id>/2014/08/05/master-sf2-part-1-bootstraping.html</id>
+            <id>https://gnugat.github.io/2014/08/05/master-sf2-part-1-bootstraping.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -42820,9 +44147,9 @@ quickest way to bootstrap a project.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Learn Symfony2 - Conclusion]]></title>
-            <link href="/2014/07/23/learn-sf2-conclusion.html"/>
+            <link href="https://gnugat.github.io/2014/07/23/learn-sf2-conclusion.html"/>
             <updated>2014-07-23T00:00:00+01:00</updated>
-            <id>/2014/07/23/learn-sf2-conclusion.html</id>
+            <id>https://gnugat.github.io/2014/07/23/learn-sf2-conclusion.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -43177,9 +44504,9 @@ series of articles!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Learn Symfony2 - part 5: Tests]]></title>
-            <link href="/2014/07/20/learn-sf2-tests-part-5.html"/>
+            <link href="https://gnugat.github.io/2014/07/20/learn-sf2-tests-part-5.html"/>
             <updated>2014-07-20T00:00:00+01:00</updated>
-            <id>/2014/07/20/learn-sf2-tests-part-5.html</id>
+            <id>https://gnugat.github.io/2014/07/20/learn-sf2-tests-part-5.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -43551,9 +44878,9 @@ need to check the precise HTTP response's status code).</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Learn Symfony2 - part 4: Controllers]]></title>
-            <link href="/2014/07/12/learn-sf2-controllers-part-4.html"/>
+            <link href="https://gnugat.github.io/2014/07/12/learn-sf2-controllers-part-4.html"/>
             <updated>2014-07-12T00:00:00+01:00</updated>
-            <id>/2014/07/12/learn-sf2-controllers-part-4.html</id>
+            <id>https://gnugat.github.io/2014/07/12/learn-sf2-controllers-part-4.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -43896,9 +45223,9 @@ git commit -m 'Created Ni route and controller'
         </entry>
             <entry>
             <title type="html"><![CDATA[Learn Symfony2 - part 3: Bundles]]></title>
-            <link href="/2014/07/02/learn-sf2-bundles-part-3.html"/>
+            <link href="https://gnugat.github.io/2014/07/02/learn-sf2-bundles-part-3.html"/>
             <updated>2014-07-02T00:00:00+01:00</updated>
-            <id>/2014/07/02/learn-sf2-bundles-part-3.html</id>
+            <id>https://gnugat.github.io/2014/07/02/learn-sf2-bundles-part-3.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -44156,9 +45483,9 @@ makes too much fuss to no avail (that's my humble opinion anyway).</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Learn Symfony2 - part 2: Empty application]]></title>
-            <link href="/2014/06/25/learn-sf2-empty-app-part-2.html"/>
+            <link href="https://gnugat.github.io/2014/06/25/learn-sf2-empty-app-part-2.html"/>
             <updated>2014-06-25T00:00:00+01:00</updated>
-            <id>/2014/06/25/learn-sf2-empty-app-part-2.html</id>
+            <id>https://gnugat.github.io/2014/06/25/learn-sf2-empty-app-part-2.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -44372,9 +45699,9 @@ to a controller which takes a HTTP request and returns a HTTP response.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Learn Symfony2 - part 1: Composer]]></title>
-            <link href="/2014/06/18/learn-sf2-composer-part-1.html"/>
+            <link href="https://gnugat.github.io/2014/06/18/learn-sf2-composer-part-1.html"/>
             <updated>2014-06-18T00:00:00+01:00</updated>
-            <id>/2014/06/18/learn-sf2-composer-part-1.html</id>
+            <id>https://gnugat.github.io/2014/06/18/learn-sf2-composer-part-1.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This series has been re-written - see
   <a href="/2016/02/03/ultimate-symfony-http-kernel.html">The Ultimate Developer Guide to Symfony</a></p>
@@ -44542,9 +45869,9 @@ git commit -m 'Installed Symfony2'
         </entry>
             <entry>
             <title type="html"><![CDATA[PHP Tokenizer]]></title>
-            <link href="/2014/06/04/php-tokenizer.html"/>
+            <link href="https://gnugat.github.io/2014/06/04/php-tokenizer.html"/>
             <updated>2014-06-04T00:00:00+01:00</updated>
-            <id>/2014/06/04/php-tokenizer.html</id>
+            <id>https://gnugat.github.io/2014/06/04/php-tokenizer.html</id>
             <content type="html"><![CDATA[<p>The <a href="http://www.php.net/manual/en/book.tokenizer.php">PHP Tokenizer documentation</a>
 looks a bit empty, and you have to try it out by yourself to understand how it
 works.</p>
@@ -44690,9 +46017,9 @@ use <code>token_name($token)</code>.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Redaktilo v0.7]]></title>
-            <link href="/2014/05/27/redaktilo-0-7.html"/>
+            <link href="https://gnugat.github.io/2014/05/27/redaktilo-0-7.html"/>
             <updated>2014-05-27T00:00:00+01:00</updated>
-            <id>/2014/05/27/redaktilo-0-7.html</id>
+            <id>https://gnugat.github.io/2014/05/27/redaktilo-0-7.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>Since the announcement of <a href="https://github.com/gnugat/redaktilo">Redaktilo</a> on
@@ -44873,9 +46200,9 @@ start a discussion here.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Facade design pattern, by example]]></title>
-            <link href="/2014/05/21/facade-design-pattern-by-example.html"/>
+            <link href="https://gnugat.github.io/2014/05/21/facade-design-pattern-by-example.html"/>
             <updated>2014-05-21T00:00:00+01:00</updated>
-            <id>/2014/05/21/facade-design-pattern-by-example.html</id>
+            <id>https://gnugat.github.io/2014/05/21/facade-design-pattern-by-example.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>Sometimes, you just want to hide low level complexity behind a unique interface
@@ -44971,9 +46298,9 @@ feedback please feel free to do so on <a href="https://twitter.com/epiloic">Twit
         </entry>
             <entry>
             <title type="html"><![CDATA[Open/Closed principle, by example]]></title>
-            <link href="/2014/05/14/open-closed-principle-by-example.html"/>
+            <link href="https://gnugat.github.io/2014/05/14/open-closed-principle-by-example.html"/>
             <updated>2014-05-14T00:00:00+01:00</updated>
-            <id>/2014/05/14/open-closed-principle-by-example.html</id>
+            <id>https://gnugat.github.io/2014/05/14/open-closed-principle-by-example.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This week I've read two articles, which just have been published, on the
@@ -45229,9 +46556,9 @@ feedback please feel free to do so on <a href="https://twitter.com/epiloic">Twit
         </entry>
             <entry>
             <title type="html"><![CDATA[Redaktilo: because your code too needs an editor]]></title>
-            <link href="/2014/05/09/redaktilo.html"/>
+            <link href="https://gnugat.github.io/2014/05/09/redaktilo.html"/>
             <updated>2014-05-09T00:00:00+01:00</updated>
-            <id>/2014/05/09/redaktilo.html</id>
+            <id>https://gnugat.github.io/2014/05/09/redaktilo.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>I've been working on a silly library lately:
@@ -45481,9 +46808,9 @@ to manipulate files, through the editor metaphor:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[PHP generators and coroutines]]></title>
-            <link href="/2014/04/30/php-generators-and-coroutines.html"/>
+            <link href="https://gnugat.github.io/2014/04/30/php-generators-and-coroutines.html"/>
             <updated>2014-04-30T00:00:00+01:00</updated>
-            <id>/2014/04/30/php-generators-and-coroutines.html</id>
+            <id>https://gnugat.github.io/2014/04/30/php-generators-and-coroutines.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>In PHP ~5.5, a function containing <code>yield</code> becomes an instance of the
@@ -45604,9 +46931,9 @@ it!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony Sessions introduction]]></title>
-            <link href="/2014/04/23/sf2-sessions-introduction.html"/>
+            <link href="https://gnugat.github.io/2014/04/23/sf2-sessions-introduction.html"/>
             <updated>2014-04-23T00:00:00+01:00</updated>
-            <id>/2014/04/23/sf2-sessions-introduction.html</id>
+            <id>https://gnugat.github.io/2014/04/23/sf2-sessions-introduction.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
   kept up to date.</p>
@@ -46005,9 +47332,9 @@ questions don't be shy and drop me a line on
         </entry>
             <entry>
             <title type="html"><![CDATA[Pomodoro: manage your breaks, improve your focus]]></title>
-            <link href="/2014/04/16/pomodoro-manage-your-breaks-improve-your-focus.html"/>
+            <link href="https://gnugat.github.io/2014/04/16/pomodoro-manage-your-breaks-improve-your-focus.html"/>
             <updated>2014-04-16T00:00:00+01:00</updated>
-            <id>/2014/04/16/pomodoro-manage-your-breaks-improve-your-focus.html</id>
+            <id>https://gnugat.github.io/2014/04/16/pomodoro-manage-your-breaks-improve-your-focus.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p><a href="http://pomodorotechnique.com/">The Pomodoro Technique®</a> helps you to manage
@@ -46056,9 +47383,9 @@ questions, don't be shy and drop me line on
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony2 Console component, by example]]></title>
-            <link href="/2014/04/09/sf2-console-component-by-example.html"/>
+            <link href="https://gnugat.github.io/2014/04/09/sf2-console-component-by-example.html"/>
             <updated>2014-04-09T00:00:00+01:00</updated>
-            <id>/2014/04/09/sf2-console-component-by-example.html</id>
+            <id>https://gnugat.github.io/2014/04/09/sf2-console-component-by-example.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This article has been re-written - see
   <a href="/2016/03/02/ultimate-symfony-console.html">The Ultimate Developer Guide to Symfony - Console</a></p>
@@ -46708,9 +48035,9 @@ if you have any feedbacks/questions, be sure to contact me on
         </entry>
             <entry>
             <title type="html"><![CDATA[Tests cheat sheet]]></title>
-            <link href="/2014/04/02/tests-cheat-sheet.html"/>
+            <link href="https://gnugat.github.io/2014/04/02/tests-cheat-sheet.html"/>
             <updated>2014-04-02T00:00:00+01:00</updated>
-            <id>/2014/04/02/tests-cheat-sheet.html</id>
+            <id>https://gnugat.github.io/2014/04/02/tests-cheat-sheet.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article concludes the series on Tests:</p>
@@ -46936,9 +48263,9 @@ to you?</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Behat: a quick tour]]></title>
-            <link href="/2014/03/26/behat-quick-tour.html"/>
+            <link href="https://gnugat.github.io/2014/03/26/behat-quick-tour.html"/>
             <updated>2014-03-26T00:00:00+00:00</updated>
-            <id>/2014/03/26/behat-quick-tour.html</id>
+            <id>https://gnugat.github.io/2014/03/26/behat-quick-tour.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
@@ -47188,9 +48515,9 @@ here's a list of references:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Behavior Driven Development: story BDD]]></title>
-            <link href="/2014/03/19/behavior-driven-development-story-bdd.html"/>
+            <link href="https://gnugat.github.io/2014/03/19/behavior-driven-development-story-bdd.html"/>
             <updated>2014-03-19T00:00:00+00:00</updated>
-            <id>/2014/03/19/behavior-driven-development-story-bdd.html</id>
+            <id>https://gnugat.github.io/2014/03/19/behavior-driven-development-story-bdd.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
@@ -47316,9 +48643,9 @@ help you on story BDD:</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[phpspec: a quick tour]]></title>
-            <link href="/2014/03/11/phpspec-quick-tour.html"/>
+            <link href="https://gnugat.github.io/2014/03/11/phpspec-quick-tour.html"/>
             <updated>2014-03-11T00:00:00+00:00</updated>
-            <id>/2014/03/11/phpspec-quick-tour.html</id>
+            <id>https://gnugat.github.io/2014/03/11/phpspec-quick-tour.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
@@ -47429,9 +48756,9 @@ provides a non verbose API. Even its documentations is complete and small!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[spec BDD]]></title>
-            <link href="/2014/03/05/spec-bdd.html"/>
+            <link href="https://gnugat.github.io/2014/03/05/spec-bdd.html"/>
             <updated>2014-03-05T00:00:00+00:00</updated>
-            <id>/2014/03/05/spec-bdd.html</id>
+            <id>https://gnugat.github.io/2014/03/05/spec-bdd.html</id>
             <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
@@ -47518,9 +48845,9 @@ we'll switch to the technical mode and see some <a href="http://www.phpspec.net/
         </entry>
             <entry>
             <title type="html"><![CDATA[TDD: just do it!]]></title>
-            <link href="/2014/02/26/tdd-just-do-it.html"/>
+            <link href="https://gnugat.github.io/2014/02/26/tdd-just-do-it.html"/>
             <updated>2014-02-26T00:00:00+00:00</updated>
-            <id>/2014/02/26/tdd-just-do-it.html</id>
+            <id>https://gnugat.github.io/2014/02/26/tdd-just-do-it.html</id>
             <content type="html"><![CDATA[<p>This article is part of a series on Tests in general and on how to practice
 them:</p>
 
@@ -47563,9 +48890,9 @@ don't have someone to pair with, you can always read this
         </entry>
             <entry>
             <title type="html"><![CDATA[Test Driven Development]]></title>
-            <link href="/2014/02/19/test-driven-development.html"/>
+            <link href="https://gnugat.github.io/2014/02/19/test-driven-development.html"/>
             <updated>2014-02-19T00:00:00+00:00</updated>
-            <id>/2014/02/19/test-driven-development.html</id>
+            <id>https://gnugat.github.io/2014/02/19/test-driven-development.html</id>
             <content type="html"><![CDATA[<p>This article is part of a series on Tests in general and on how to practice
 them:</p>
 
@@ -47707,9 +49034,9 @@ misconceptions. If you're part of the sceptics,
         </entry>
             <entry>
             <title type="html"><![CDATA[Tests: Tools overview]]></title>
-            <link href="/2014/02/12/tests-tools-overview.html"/>
+            <link href="https://gnugat.github.io/2014/02/12/tests-tools-overview.html"/>
             <updated>2014-02-12T00:00:00+00:00</updated>
-            <id>/2014/02/12/tests-tools-overview.html</id>
+            <id>https://gnugat.github.io/2014/02/12/tests-tools-overview.html</id>
             <content type="html"><![CDATA[<p>This article is part of a series on Tests in general and on how to practice
 them:</p>
 
@@ -48205,9 +49532,9 @@ if you want to give me your opinion, be sure to do so on
         </entry>
             <entry>
             <title type="html"><![CDATA[Tests: Introduction]]></title>
-            <link href="/2014/02/05/tests-introduction.html"/>
+            <link href="https://gnugat.github.io/2014/02/05/tests-introduction.html"/>
             <updated>2014-02-05T00:00:00+00:00</updated>
-            <id>/2014/02/05/tests-introduction.html</id>
+            <id>https://gnugat.github.io/2014/02/05/tests-introduction.html</id>
             <content type="html"><![CDATA[<p>This article is part of a series on Tests in general and on how to practice
 them:</p>
 
@@ -48510,9 +49837,9 @@ critical parts of your system...</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Symfony2 Dependency Injection component, by example]]></title>
-            <link href="/2014/01/29/sf2-di-component-by-example.html"/>
+            <link href="https://gnugat.github.io/2014/01/29/sf2-di-component-by-example.html"/>
             <updated>2014-01-29T00:00:00+00:00</updated>
-            <id>/2014/01/29/sf2-di-component-by-example.html</id>
+            <id>https://gnugat.github.io/2014/01/29/sf2-di-component-by-example.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This article has been re-written - see
   <a href="/2016/02/24/ultimate-symfony-dependency-injection.html">The Ultimate Developer Guide to Symfony - Dependency Injection</a></p>
@@ -48951,9 +50278,9 @@ Locator is a unjustified decision ;) .</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Inversion of Control, Dependency Injection, Dependency Injection Container and Service Locator]]></title>
-            <link href="/2014/01/22/ioc-di-and-service-locator.html"/>
+            <link href="https://gnugat.github.io/2014/01/22/ioc-di-and-service-locator.html"/>
             <updated>2014-01-22T00:00:00+00:00</updated>
-            <id>/2014/01/22/ioc-di-and-service-locator.html</id>
+            <id>https://gnugat.github.io/2014/01/22/ioc-di-and-service-locator.html</id>
             <content type="html"><![CDATA[<p>If you don't want to read this article, just jump to the <a href="#conclusion">conclusion</a>
 which sums it up in 44 words.</p>
 
@@ -49461,9 +50788,9 @@ Fabien Potencier's series on <a href="http://fabien.potencier.org/article/11/wha
         </entry>
             <entry>
             <title type="html"><![CDATA[Bootstrap the markdown files of your FOSS project]]></title>
-            <link href="/2014/01/15/bootstrap-markdown-files-of-your-FOSS-project.html"/>
+            <link href="https://gnugat.github.io/2014/01/15/bootstrap-markdown-files-of-your-FOSS-project.html"/>
             <updated>2014-01-15T00:00:00+00:00</updated>
-            <id>/2014/01/15/bootstrap-markdown-files-of-your-FOSS-project.html</id>
+            <id>https://gnugat.github.io/2014/01/15/bootstrap-markdown-files-of-your-FOSS-project.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: Fossil is currently unmaintained.</p>
 </blockquote>
@@ -49706,9 +51033,9 @@ documentation so everyone can see how awesome your work is!</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Technology scouting]]></title>
-            <link href="/2014/01/08/technology-scouting.html"/>
+            <link href="https://gnugat.github.io/2014/01/08/technology-scouting.html"/>
             <updated>2014-01-08T00:00:00+00:00</updated>
-            <id>/2014/01/08/technology-scouting.html</id>
+            <id>https://gnugat.github.io/2014/01/08/technology-scouting.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This article has been re-written - see <a href="/2014/11/21/read-it-later.html">Read it Later</a></p>
 </blockquote>
@@ -49800,9 +51127,9 @@ actually) and new trending tools.</p>
         </entry>
             <entry>
             <title type="html"><![CDATA[Carew, the static site generator]]></title>
-            <link href="/2014/01/01/carew-static-site-generator.html"/>
+            <link href="https://gnugat.github.io/2014/01/01/carew-static-site-generator.html"/>
             <updated>2014-01-01T00:00:00+00:00</updated>
-            <id>/2014/01/01/carew-static-site-generator.html</id>
+            <id>https://gnugat.github.io/2014/01/01/carew-static-site-generator.html</id>
             <content type="html"><![CDATA[<blockquote>
   <p><strong>Deprecated</strong>: This article has been re-written - see <a href="/2016/01/15/sculpin.html">Scuplin</a></p>
 </blockquote>
