@@ -274,7 +274,7 @@ new DebugHandlersListener(null, $container->getEnv('bool:default::key:web:defaul
 > _Note_: `DebugHandlersListener` is the ErrorHandler that's required for all environments,
 > including prod (it's not a dev tool despite what its name may suggest). 
 
-Suprisignly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the [Booting the Kernel section](#booting-the-kernel)),
+Surprisingly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the [Booting the Kernel section](#booting-the-kernel)),
 mainly because it chains quite a few EnvVarProcessors:
 
 * `bool:`: input (the rest of the string) is cast as boolean (ENVVARs are string)
