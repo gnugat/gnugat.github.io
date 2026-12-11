@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-09T06:52:08+00:00</updated>
+    <updated>2026-12-11T19:41:41+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -417,7 +417,7 @@ return [[
   including prod (it's not a dev tool despite what its name may suggest).</p>
 </blockquote>
 
-<p>Suprisignly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>),
+<p>Surprisingly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the <a href="#booting-the-kernel">Booting the Kernel section</a>),
 mainly because it chains quite a few EnvVarProcessors:</p>
 
 <ul>
@@ -1245,6 +1245,11 @@ so the same booting and env var savings are a smaller part of it.</p>
 
 <p>Jokes aside, it's great to see the framework's internals getting faster release after release,
 with every Symfony app benefiting from it for free.</p>
+
+<blockquote>
+  <p><em>Note</em>: Read more about it here:<br>
+  - <a href="https://symfony.com/blog/symfony-8-2-showcase-one-app-three-versions">Symfony 8.2 Showcase: One App, Three Versions</a></p>
+</blockquote>
 
 <p>On the real box, the upgrade took the app from 18,500 to 19,000 users on the
 <a href="https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md">Leaderboard</a>,
