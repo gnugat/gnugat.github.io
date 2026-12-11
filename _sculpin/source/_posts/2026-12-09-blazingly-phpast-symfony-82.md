@@ -795,6 +795,9 @@ Who needs to optimise their app, when you can just wait for Symfony to do it for
 Jokes aside, it's great to see the framework's internals getting faster release after release,
 with every Symfony app benefiting from it for free.
 
+> _Note_: Read more about it here:<br>
+> - [Symfony 8.2 Showcase: One App, Three Versions](https://symfony.com/blog/symfony-8-2-showcase-one-app-three-versions)
+
 On the real box, the upgrade took the app from 18,500 to 19,000 users on the
 [Leaderboard](https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md),
 with 7% less CPU per request.
