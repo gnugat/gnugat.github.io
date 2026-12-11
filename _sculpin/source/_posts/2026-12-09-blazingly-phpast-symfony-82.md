@@ -274,7 +274,7 @@ new DebugHandlersListener(null, $container->getEnv('bool:default::key:web:defaul
 > _Note_: `DebugHandlersListener` is the ErrorHandler that's required for all environments,
 > including prod (it's not a dev tool despite what its name may suggest). 
 
-Suprisignly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the [Booting the Kernel section](#booting-the-kernel)),
+Surprisingly this single call takes 2.5% of PHP time (32 µs, profiled the same way as in the [Booting the Kernel section](#booting-the-kernel)),
 mainly because it chains quite a few EnvVarProcessors:
 
 * `bool:`: input (the rest of the string) is cast as boolean (ENVVARs are string)
@@ -794,6 +794,9 @@ Who needs to optimise their app, when you can just wait for Symfony to do it for
 
 Jokes aside, it's great to see the framework's internals getting faster release after release,
 with every Symfony app benefiting from it for free.
+
+> _Note_: Read more about it here:<br>
+> - [Symfony 8.2 Showcase: One App, Three Versions](https://symfony.com/blog/symfony-8-2-showcase-one-app-three-versions)
 
 On the real box, the upgrade took the app from 18,500 to 19,000 users on the
 [Leaderboard](https://github.com/arjaythedev/twelve-dollar-server-challenge/blob/main/LEADERBOARD.md),
