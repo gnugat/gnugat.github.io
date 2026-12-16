@@ -5,6 +5,7 @@ description: "Running a Symfony application as an HTTP server with ReactPHP, the
 image: /images/super-speed-sf-react-php-graph.png
 tags:
     - symfony
+    - reactphp
 ---
 
 > **TL;DR**: Run your application as a HTTP server to increase its performances.
