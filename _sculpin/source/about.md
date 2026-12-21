@@ -102,7 +102,7 @@ Suddenly, I became a Lead PHP Engineer, mentoring a team of two developers
 (one senior, and one junior fresh from university).
 
 > You can read more about my role there here:
-> [My role as a Lead PHP Engineer](/2024/12/09/my-role-as-a-php-lead-engineer.html).
+> [My role as a Lead PHP Engineer](/2024/12/09/my-role-as-a-lead-php-engineer.html).
 
 My role still involved hands-on development, but I specialised in writing APIs.
 
