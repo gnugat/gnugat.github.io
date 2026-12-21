@@ -225,6 +225,7 @@ During my time there I got more familiar with Rust, Elixir, LaunchDarkly, Pulumi
         <h3>Pet Projects</h3>
 
         <ul>
+            <li><a href="https://github.com/ssc-php/dtk">DTK</a></li>
             <li><a href="https://github.com/memio/spec-gen">SpecGen</a></li>
             <li><a href="https://memio.github.io/memio">Memio</a></li>
             <li><a href="https://gnugat.github.io/redaktilo">Redaktilo</a></li>
