@@ -1,28 +1,31 @@
 ---
 layout: page
 title: About
+toc: true
 ---
 
 Good murning! 👋 I'm Loïc (it's pronounced "low-eek", pronouns: he/his),
 a Backend PHP / Symfony Engineer with over 10 years of experience
-building scalable and reliable systems for high-traffic environments.
+building scalable and reliable systems
+for high-traffic environments (50k req/s) and regulated (insurance) environments.
 
 I contribute to Open Source projects, mentor teams,
 and maintain exceptional code quality through TDD / BDD practices.
 
 My tech stack:
 
-* **Backend**: PHP 8, Symfony 7, REST APIs, MySQL, PostgreSQL, Elasticsearch, RabbitMQ 
-* **Architecture**: Design Patterns, OOP, SOLID, Hexagonal Architecture, DDD, A/B Testing 
-* **Testing**: PHPUnit, phpspec, Behat, TDD / BDD, phpstan, PHP CS Fixer 
-* **CI / CD & DevOps**: Git, GitHub Actions, Jenkins, Docker, AWS 
+* **Backend**: PHP 8, Symfony 8, REST APIs, PostgreSQL, MySQL, RabbitMQ, Elasticsearch
+* **Architecture**: Design Patterns, OOP, SOLID, Hexagonal Architecture, DDD, A/B Testing
+* **Testing**: PHPUnit, TDD / BDD, PHPStan, Rector, PHP CS Fixer, phpspec, Behat
+* **CI / CD & DevOps**: Git, GitHub Actions, Docker, AWS, Pulumi, LaunchDarkly, DataDog, Jenkins
+* **Other languages**: Rust, Elixir, Python
 * **Agile**: XP, Scrum, Kanban, Shape Up
 
 My mantra:
 
 > 🔄 Test, Code, Refactor and Repeat!
 
-## 2004 - Origins
+## 2004 to 2008 - Origins {#origins}
 
 Everything started in 2004 when I decided to learn PHP / MySQL on my own,
 to build my personal website (and online games... [hum](https://github.com/pyricau/bisouland) 👀).
@@ -37,7 +40,7 @@ and after that the terminal environment was always what's been suiting me the be
 Last but not least, I also got myself into python Programming,
 with the great ambition of building desktop applications (ha!).
 
-## 2008 - University
+## 2008 to 2013 - University {#university}
 
 In 2008 I started to study C and C++ at [EPITECH University](https://www.epitech.eu/),
 and I graduated with a Master Degree in Computer Science in 2013.
@@ -46,7 +49,7 @@ Those were formative years, but in the end PHP was what attracted me the most,
 so I had projects on the side to keep up to date, notably discovering the
 world of frameworks.
 
-## 2013 - SensioLabs
+## 2013 to 2014 - SensioLabs {#sensiolabs}
 
 One particular framework caught my eye: [Symfony](https://symfony.com/),
 as it allows the creation of decoupled code
@@ -81,7 +84,7 @@ About that last one, at the time I also read the book [Git Pro](https://git-scm.
 which truly was an eye opener for me.
 After that, I became comfortable with rebases and resolving conflicts.
 
-## 2014 - Constant.Co
+## 2014 to 2024 - Constant.Co {#constant-co}
 
 While I loved working with SensioLabs and gained valuable experience there,
 I discovered that consulting work didn't quite suit me.
@@ -128,7 +131,7 @@ This was a time where I continued attending PHP / Symfony meetups
 
 During my time there I got more familiar with Scrum / Kanban, PostgresSQL, Solr, AWS and vim.
 
-## 2024 - Telum Media
+## 2024 to 2025 - Telum Media {#telum-media}
 
 New opportunities in 2024 brought me to Telum Media as a Backend PHP/Symfony Engineer.
 
@@ -141,7 +144,7 @@ During my time there I got more familiar with Shape Up, PhpStorm, Elasticsearch 
 
 Unfortunately I was made redundant for economic reasons just at the end of the year. 
 
-## 2025 - Bumble
+## 2025 (1st half) - Bumble {#bumble}
 
 Destiny matched me with Bumble, the House of Love company, in 2025.
 
@@ -176,6 +179,34 @@ During my time there I got more familiar with CI/CD, A/B testing and Operational
 Unfortunately, I was yet again made redundant for economic reasons in the middle of the year,
 [as Bumble slashed 30% of its workforce](https://www.cbsnews.com/news/bumble-layoffs-workforce-whitney-wolfe-herd/).
 
+## 2025 (2nd half) to today - Prima {#prima}
+
+I quickly got welcomed into the fast lane, in September 2025,
+at the Italian car insurance company [Prima](https://www.prima.it/).
+
+As a Backend Engineer working on the Sales Flow,
+my responsibility was to modernise the main 14 year old PHP / Symfony monolith,
+as well as its Elixir and Rust microservices.
+
+My projects there were:
+
+* migrated Offer creation from a legacy Elixir service to the Symfony monolith:
+  I had the Rust GraphQL gateway call both the old and the new endpoints and compare their results (shadow traffic),
+  then I switched traffic over gradually with feature flags,
+  and finally removed the old code path and the comparison tooling
+* set up PHPStan from level 1 to level 8, as well as a process to fix errors team by team
+* set up Rector (including in the CI) to refactor the codebase
+  (add type declarations, use modern PHP syntax, upgrade Symfony and libs, remove dead code, etc),
+  as well as introduce a process to apply new Set Lists team by team
+* refactored the Guarantee Selection logic, first with the Specification and Strategy patterns,
+  then as a rewrite behind a feature flag, with telemetry to compare it against the old version
+* set up "Build Once": a single front-end artifact serves both staging and production,
+  and production now promotes the staging Docker images instead of rebuilding them
+* kept the platform up to date: upgraded to PHP 8.5, applied Symfony security patches,
+  removed unused dependencies and fixed memory leaks in the workers (preparing for FrankenPHP worker mode)
+
+During my time there I got more familiar with Rust, Elixir, LaunchDarkly, Pulumi and Rector.
+
 ---
 
 <div class="row">
@@ -194,6 +225,7 @@ Unfortunately, I was yet again made redundant for economic reasons in the middle
         <h3>Pet Projects</h3>
 
         <ul>
+            <li><a href="https://github.com/ssc-php/dtk">DTK</a></li>
             <li><a href="https://github.com/memio/spec-gen">SpecGen</a></li>
             <li><a href="https://memio.github.io/memio">Memio</a></li>
             <li><a href="https://gnugat.github.io/redaktilo">Redaktilo</a></li>
