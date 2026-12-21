@@ -6,7 +6,10 @@ tags:
     - memio
     - pet project
     - introducing library
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: Work in Progress: Memio, a library for PHP code generation.
 

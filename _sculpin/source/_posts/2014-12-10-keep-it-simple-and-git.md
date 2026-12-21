@@ -5,7 +5,11 @@ description: "A simple Git workflow: working on small changes, getting them read
 tags:
     - introducing methodology
     - git
+    - deprecated
 ---
+
+> **Deprecated**: This article has been re-written - see
+> [My Git Workflow](/2025/08/20/my-git-workflow.html)
 
 > **TL;DR**: Branch only from master, merge back when done and immediately deploy.
 

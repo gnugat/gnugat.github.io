@@ -6,7 +6,10 @@ tags:
     - redaktilo
     - pet project
     - introducing library
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [TL;DR: jump to the conclusion](#conclusion).
 

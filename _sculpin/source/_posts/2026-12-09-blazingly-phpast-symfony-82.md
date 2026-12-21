@@ -7,6 +7,7 @@ toc: true
 tags:
     - symfony
     - frankenphp
+    - blazingly-phpast
 ---
 
 In [Blazingly PHPast Symfony 8.1](/2026/11/06/blazingly-phpast-symfony-81.html),

@@ -4,7 +4,10 @@ title: Symfony Micro Framework
 description: "What makes a framework \"micro\"? Measuring the Symfony Standard Edition, the Empty Edition and the MicroFrameworkBundle."
 tags:
     - symfony
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TD;DR**: [Symfony](http://symfony.com) has always been able to be used as a micro
 > framework.

@@ -6,7 +6,10 @@ tags:
     - memio
     - pet project
     - introducing library
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: Describe code by building [models](http://github.com/memio/model).
 

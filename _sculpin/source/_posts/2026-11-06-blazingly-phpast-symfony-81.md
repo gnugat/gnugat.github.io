@@ -7,6 +7,7 @@ toc: true
 tags:
     - symfony
     - frankenphp
+    - blazingly-phpast
 ---
 
 [Arjay McCandless](https://www.youtube.com/@arjay_the_dev), an ex Amazon Backend Engineer,

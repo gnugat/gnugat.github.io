@@ -4,7 +4,10 @@ title: Symfony2 - Quick functional tests
 description: "With thin controllers and commands, functional tests only need to check status and exit codes: here's how to write them quickly with Symfony2."
 tags:
     - symfony
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: Only check the status and exit code, don't use the given `TestCase`.
 

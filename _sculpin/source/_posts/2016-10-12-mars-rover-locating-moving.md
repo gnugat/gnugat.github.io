@@ -8,7 +8,10 @@ tags:
     - phpspec
     - event sourcing
     - mono repo
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 In this series we're building the software of a Mars Rover, according to
 the [following specifications](/2016/06/15/mars-rover-introduction.html).

@@ -5,11 +5,10 @@ description: "The Ultimate Developer Guide to Symfony: the Routing component, an
 tags:
     - symfony
     - ultimate symfony series
-    - reference
+    - deprecated
 ---
 
-> **Reference**: This article is intended to be as complete as possible and is
-> kept up to date.
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**:
 >

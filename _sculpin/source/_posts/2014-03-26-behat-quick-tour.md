@@ -4,7 +4,10 @@ title: "Behat: a quick tour"
 description: "A quick tour of Behat: writing user stories, defining contexts, and turning acceptance criteria into an automated flow."
 tags:
     - tests series
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [TL;DR: jump to the conclusion](#conclusion).
 

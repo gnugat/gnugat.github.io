@@ -5,7 +5,10 @@ description: "Pomm Foundation, an alternative to Doctrine DBAL and ORM specialis
 tags:
     - introducing library
     - pomm
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [Pomm](http://www.pomm-project.org/) is an interresting alternative to Doctrine
 ([DBAL](http://docs.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/introduction.html)

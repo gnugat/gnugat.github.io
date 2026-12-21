@@ -6,7 +6,10 @@ tags:
     - memio
     - pet project
     - introducing library
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: Write [constraints](http://github.com/memio/validator) to check
 > [models](http://github.com/memio/model) integrity.

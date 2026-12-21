@@ -4,11 +4,16 @@ title: PHP generators and coroutines
 description: "PHP generators pause a function and resume it where it stopped, and coroutines send values back into it: the Generator API with examples."
 tags:
     - php
+    - reference
 ---
+
+> **Edit**: brought up to date on 2026-12-21: since PHP 7.0, generators can return a value
+> (retrieved with `getReturn()`) and delegate to other generators with `yield from`.
+> Since PHP 8.1, Fibers can also pause and resume a function.
 
 [TL;DR: jump to the conclusion](#conclusion).
 
-In PHP ~5.5, a function containing `yield` becomes an instance of the
+Since PHP 5.5, a function containing `yield` becomes an instance of the
 [`Generator` class](http://php.net/manual/en/class.generator.php), which acts
 like an iterator.
 
@@ -18,7 +23,8 @@ current yield to the next one.
 Thanks to the `send` method, the `Generator` class acts also as a corroutine:
 you can send the returned value of the `yield` occurence.
 
-A `Generator` function cannot return a value.
+Since PHP 7.0, a `Generator` function can also return a value,
+which can be retrieved with `getReturn` once the generator has finished.
 
 ## Generator API
 
@@ -34,7 +40,9 @@ class Generator
     public function rewind();
 
     public function send($value); // Sends the value to be returned by the current yield, and resumes execution.
-    public function throw(Exception $e); // Replaces the current yield with `throw $e;`
+    public function throw(Throwable $e); // Replaces the current yield with `throw $e;`
+
+    public function getReturn(); // The returned value, once the generator has finished (PHP 7.0).
 }
 ```
 
@@ -98,6 +106,40 @@ foreach ($c as $number) {
     }
 }
 ```
+
+### Return and delegation example
+
+Since PHP 7.0, `yield from` yields all the values of another generator,
+and evaluates to the value that generator returned:
+
+```php
+function inner()
+{
+    yield 1;
+    yield 2;
+
+    return 3;
+}
+
+function outer()
+{
+    $returned = yield from inner();
+    yield $returned;
+}
+
+foreach (outer() as $value) {
+    echo $value; // outputs 1, then 2, then 3.
+}
+
+$generator = inner();
+foreach ($generator as $value) {
+}
+echo $generator->getReturn(); // outputs 3
+```
+
+> **Note**: since PHP 8.1, [Fibers](https://www.php.net/manual/en/language.fibers.php)
+> can also pause and resume a function, from anywhere in its call stack,
+> without having to turn it into a generator.
 
 ## Links to use cases
 

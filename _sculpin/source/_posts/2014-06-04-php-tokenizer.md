@@ -4,7 +4,11 @@ title: PHP Tokenizer
 description: "How to use PHP's Tokenizer extension, whose documentation is a bit empty: what PHP tokens are, and its basic API."
 tags:
     - php
+    - reference
 ---
+
+> **Edit**: brought up to date on 2026-12-21: fixed the example's output to match PHP 8.4
+> (`T_LNUMBER`, indentation in whitespace tokens), and added the `PhpToken` class from PHP 8.0.
 
 The [PHP Tokenizer documentation](http://www.php.net/manual/en/book.tokenizer.php)
 looks a bit empty, and you have to try it out by yourself to understand how it
@@ -85,7 +89,7 @@ $tokens = array(
     array(T_WHITESPACE, "\n", 6),
     "{",
     // Line 7
-    array(T_WHITESPACE, "\n", 7),
+    array(T_WHITESPACE, "\n    ", 7), // Indentation is part of the whitespace
     // Line 8
     array(T_FOR, "for", 8),
     array(T_WHITESPACE, " ", 8),
@@ -94,7 +98,7 @@ $tokens = array(
     array(T_WHITESPACE, " ", 8),
     "=",
     array(T_WHITESPACE, " ", 8),
-    array(T_NUM, "0", 8),
+    array(T_LNUMBER, "0", 8),
     ";",
     array(T_WHITESPACE, " ", 8),
     array(T_ISSET, "isset", 8),
@@ -110,7 +114,7 @@ $tokens = array(
     array(T_INC, "++", 8),
     ")",
     ";",
-    array(T_WHITESPACE, "\n\n", 8), // Double new line in one token
+    array(T_WHITESPACE, "\n\n    ", 8), // Double new line in one token
     // Line 10
     array(T_RETURN, "return", 10),
     array(T_WHITESPACE, " ", 10),
@@ -123,11 +127,37 @@ $tokens = array(
 
 As you can see some things might seem odd, but once you know it you can start
 manipulating the tokens. You should rely only on constants because their value
-might vary between versions (e.g. `T_OPEN_TAG` is `376` in 5.6 and `374` in
-5.5).
+might vary between versions (e.g. `T_OPEN_TAG` is `376` in 5.6, `374` in
+5.5 and `393` in 8.4).
 
 If you want to display a readable representation of the token's constant values,
 use `token_name($token)`.
+
+## PhpToken
+
+Since PHP 8.0, `PhpToken::tokenize($source)` returns the same tokens as objects,
+including the single characters that `token_get_all` returns as plain strings:
+
+```php
+<?php
+foreach (PhpToken::tokenize('<?php echo $a;') as $token) {
+    echo "{$token->getTokenName()} {$token->text} {$token->line}\n";
+}
+```
+
+Should produce:
+
+```
+T_OPEN_TAG <?php  1
+T_ECHO echo 1
+T_WHITESPACE   1
+T_VARIABLE $a 1
+; ; 1
+```
+
+Each `PhpToken` has an `id` (the token constant, or the character's code),
+a `text`, a `line` and a `pos` (its offset in the source),
+as well as methods such as `is()` and `isIgnorable()`.
 
 ## Further resources
 
@@ -136,6 +166,7 @@ Here's some resources you might find interresting:
 * [Tokenizer documentation](http://www.php.net/manual/en/book.tokenizer.php)
 * [token_name documentation](http://www.php.net/manual/en/function.token-name.php)
 * [token_get_all documentation](http://www.php.net/manual/en/function.token-get-all.php)
+* [PhpToken documentation](https://www.php.net/manual/en/class.phptoken.php)
 * [list of PHP tokens](http://www.php.net/manual/en/tokens.php)
 * [PHP grammar rules](https://github.com/php/php-src/blob/master/Zend/zend_language_parser.y)
 * [How to get the entire function from a file? on Stack Overflow](http://stackoverflow.com/a/2751170/3437428)

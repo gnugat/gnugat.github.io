@@ -6,7 +6,10 @@ tags:
     - design pattern
     - redaktilo
     - pet project
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [TL;DR: jump to the conclusion](#conclusion).
 

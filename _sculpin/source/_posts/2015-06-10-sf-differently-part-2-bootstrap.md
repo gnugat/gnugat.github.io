@@ -8,6 +8,8 @@ tags:
     - deprecated
 ---
 
+> **Deprecated**: This article has been deprecated.
+
 This is the second article of the [Symfony](https://symfony.com) Differently series,
 Have a look at the first one: [Introduction](/2015/06/03/sf-differently-part-1-introduction.html).
 

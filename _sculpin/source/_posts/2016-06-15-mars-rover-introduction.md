@@ -8,7 +8,10 @@ tags:
     - cqrs
     - event sourcing
     - tdd
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 Welcome to this Mars Rover series where we're going to practice the followings:
 
