@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
     <link rel="stylesheet" href="https://gnugat.github.io/css/catppuccin-macchiato.css">
 </head>
-<body class="">
+<body class="toc-layout">
     <div class="container">
         <header class="title">
             <div class="title-banner">
@@ -52,9 +52,18 @@
             <header>
                 <h2>About</h2>                                            </header>
 
-                <p>Good murning! 👋 I'm Loïc (it's pronounced "low-eek", pronouns: he/his),
+                        <div class="row toc-row">
+    <aside class="three columns">
+        <details class="toc">
+            <summary>Contents</summary>
+            <nav><ul><li><a href="#origins">2004 to 2008 - Origins</a></li><li><a href="#university">2008 to 2013 - University</a></li><li><a href="#sensiolabs">2013 to 2014 - SensioLabs</a></li><li><a href="#constant-co">2014 to 2024 - Constant.Co</a></li><li><a href="#telum-media">2024 to 2025 - Telum Media</a></li><li><a href="#bumble">2025 (1st half) - Bumble</a></li><li><a href="#prima">2025 (2nd half) to today - Prima</a></li></ul></nav>
+        </details>
+    </aside>
+    <div class="nine columns post-content">
+        <p>Good murning! 👋 I'm Loïc (it's pronounced "low-eek", pronouns: he/his),
 a Backend PHP / Symfony Engineer with over 10 years of experience
-building scalable and reliable systems for high-traffic environments.</p>
+building scalable and reliable systems
+for high-traffic environments (50k req/s) and regulated (insurance) environments.</p>
 
 <p>I contribute to Open Source projects, mentor teams,
 and maintain exceptional code quality through TDD / BDD practices.</p>
@@ -62,10 +71,11 @@ and maintain exceptional code quality through TDD / BDD practices.</p>
 <p>My tech stack:</p>
 
 <ul>
-<li><strong>Backend</strong>: PHP 8, Symfony 7, REST APIs, MySQL, PostgreSQL, Elasticsearch, RabbitMQ</li>
+<li><strong>Backend</strong>: PHP 8, Symfony 8, REST APIs, PostgreSQL, MySQL, RabbitMQ, Elasticsearch</li>
 <li><strong>Architecture</strong>: Design Patterns, OOP, SOLID, Hexagonal Architecture, DDD, A/B Testing</li>
-<li><strong>Testing</strong>: PHPUnit, phpspec, Behat, TDD / BDD, phpstan, PHP CS Fixer</li>
-<li><strong>CI / CD &amp; DevOps</strong>: Git, GitHub Actions, Jenkins, Docker, AWS</li>
+<li><strong>Testing</strong>: PHPUnit, TDD / BDD, PHPStan, Rector, PHP CS Fixer, phpspec, Behat</li>
+<li><strong>CI / CD &amp; DevOps</strong>: Git, GitHub Actions, Docker, AWS, Pulumi, LaunchDarkly, DataDog, Jenkins</li>
+<li><strong>Other languages</strong>: Rust, Elixir, Python</li>
 <li><strong>Agile</strong>: XP, Scrum, Kanban, Shape Up</li>
 </ul>
 
@@ -75,7 +85,7 @@ and maintain exceptional code quality through TDD / BDD practices.</p>
   <p>🔄 Test, Code, Refactor and Repeat!</p>
 </blockquote>
 
-<h2 id="2004---origins">2004 - Origins</h2>
+<h2 id="origins">2004 to 2008 - Origins</h2>
 
 <p>Everything started in 2004 when I decided to learn PHP / MySQL on my own,
 to build my personal website (and online games... <a href="https://github.com/pyricau/bisouland">hum</a> 👀).</p>
@@ -90,7 +100,7 @@ and after that the terminal environment was always what's been suiting me the be
 <p>Last but not least, I also got myself into python Programming,
 with the great ambition of building desktop applications (ha!).</p>
 
-<h2 id="2008---university">2008 - University</h2>
+<h2 id="university">2008 to 2013 - University</h2>
 
 <p>In 2008 I started to study C and C++ at <a href="https://www.epitech.eu/">EPITECH University</a>,
 and I graduated with a Master Degree in Computer Science in 2013.</p>
@@ -99,7 +109,7 @@ and I graduated with a Master Degree in Computer Science in 2013.</p>
 so I had projects on the side to keep up to date, notably discovering the
 world of frameworks.</p>
 
-<h2 id="2013---sensiolabs">2013 - SensioLabs</h2>
+<h2 id="sensiolabs">2013 to 2014 - SensioLabs</h2>
 
 <p>One particular framework caught my eye: <a href="https://symfony.com/">Symfony</a>,
 as it allows the creation of decoupled code
@@ -140,7 +150,7 @@ Magically shrinks bundle installation steps into a single command
 which truly was an eye opener for me.
 After that, I became comfortable with rebases and resolving conflicts.</p>
 
-<h2 id="2014---constant.co">2014 - Constant.Co</h2>
+<h2 id="constant-co">2014 to 2024 - Constant.Co</h2>
 
 <p>While I loved working with SensioLabs and gained valuable experience there,
 I discovered that consulting work didn't quite suit me.
@@ -193,7 +203,7 @@ replaces FrameworkBundle with bare minimum</li>
 
 <p>During my time there I got more familiar with Scrum / Kanban, PostgresSQL, Solr, AWS and vim.</p>
 
-<h2 id="2024---telum-media">2024 - Telum Media</h2>
+<h2 id="telum-media">2024 to 2025 - Telum Media</h2>
 
 <p>New opportunities in 2024 brought me to Telum Media as a Backend PHP/Symfony Engineer.</p>
 
@@ -208,7 +218,7 @@ replaces FrameworkBundle with bare minimum</li>
 
 <p>Unfortunately I was made redundant for economic reasons just at the end of the year.</p>
 
-<h2 id="2025---bumble">2025 - Bumble</h2>
+<h2 id="bumble">2025 (1st half) - Bumble</h2>
 
 <p>Destiny matched me with Bumble, the House of Love company, in 2025.</p>
 
@@ -245,6 +255,36 @@ and effective monitoring.</p>
 <p>Unfortunately, I was yet again made redundant for economic reasons in the middle of the year,
 <a href="https://www.cbsnews.com/news/bumble-layoffs-workforce-whitney-wolfe-herd/">as Bumble slashed 30% of its workforce</a>.</p>
 
+<h2 id="prima">2025 (2nd half) to today - Prima</h2>
+
+<p>I quickly got welcomed into the fast lane, in September 2025,
+at the Italian car insurance company <a href="https://www.prima.it/">Prima</a>.</p>
+
+<p>As a Backend Engineer working on the Sales Flow,
+my responsibility was to modernise the main 14 year old PHP / Symfony monolith,
+as well as its Elixir and Rust microservices.</p>
+
+<p>My projects there were:</p>
+
+<ul>
+<li>migrated Offer creation from a legacy Elixir service to the Symfony monolith:
+I had the Rust GraphQL gateway call both the old and the new endpoints and compare their results (shadow traffic),
+then I switched traffic over gradually with feature flags,
+and finally removed the old code path and the comparison tooling</li>
+<li>set up PHPStan from level 1 to level 8, as well as a process to fix errors team by team</li>
+<li>set up Rector (including in the CI) to refactor the codebase
+(add type declarations, use modern PHP syntax, upgrade Symfony and libs, remove dead code, etc),
+as well as introduce a process to apply new Set Lists team by team</li>
+<li>refactored the Guarantee Selection logic, first with the Specification and Strategy patterns,
+then as a rewrite behind a feature flag, with telemetry to compare it against the old version</li>
+<li>set up "Build Once": a single front-end artifact serves both staging and production,
+and production now promotes the staging Docker images instead of rebuilding them</li>
+<li>kept the platform up to date: upgraded to PHP 8.5, applied Symfony security patches,
+removed unused dependencies and fixed memory leaks in the workers (preparing for FrankenPHP worker mode)</li>
+</ul>
+
+<p>During my time there I got more familiar with Rust, Elixir, LaunchDarkly, Pulumi and Rector.</p>
+
 <hr />
 
 <div class="row">
@@ -263,6 +303,7 @@ and effective monitoring.</p>
         <h3>Pet Projects</h3>
 
         <ul>
+            <li><a href="https://github.com/ssc-php/dtk">DTK</a></li>
             <li><a href="https://github.com/memio/spec-gen">SpecGen</a></li>
             <li><a href="https://memio.github.io/memio">Memio</a></li>
             <li><a href="https://gnugat.github.io/redaktilo">Redaktilo</a></li>
@@ -322,7 +363,63 @@ and effective monitoring.</p>
     </section>
 </div>
 
+    </div>
+</div>
+<script type="text/javascript">
+    (function () {
+        var toc = document.querySelector('.toc');
+        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
+        var links = toc.querySelectorAll('nav a');
 
+        // Sidebar on wide screens (always open), collapsible block otherwise
+        var wide = window.matchMedia('(min-width: 1300px)');
+        var syncOpen = function () { toc.open = wide.matches; };
+        syncOpen();
+        wide.addEventListener('change', syncOpen);
+        toc.addEventListener('click', function (event) {
+            if (wide.matches && 'SUMMARY' === event.target.tagName) {
+                event.preventDefault();
+            }
+            if (!wide.matches && 'A' === event.target.tagName) {
+                toc.open = false;
+            }
+        });
+
+        // Highlight the section currently being read
+        var current = null;
+        var highlight = function () {
+            var active = null;
+            headings.forEach(function (heading, index) {
+                if (heading.getBoundingClientRect().top < 100) {
+                    active = links[index];
+                }
+            });
+            if (active === current) {
+                return;
+            }
+            if (null !== current) {
+                current.classList.remove('active');
+            }
+            if (null !== active) {
+                active.classList.add('active');
+            }
+            current = active;
+        };
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+            if (ticking) {
+                return;
+            }
+            ticking = true;
+            window.requestAnimationFrame(function () {
+                highlight();
+                ticking = false;
+            });
+        }, {passive: true});
+        highlight();
+    })();
+</script>
+    
             <footer>
                                                 <hr />
             </footer>

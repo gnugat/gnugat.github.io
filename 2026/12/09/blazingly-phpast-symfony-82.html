@@ -65,14 +65,14 @@
                 </header>
 
                         <div class="row toc-row">
-            <aside class="three columns">
-                <details class="toc">
-                    <summary>Contents</summary>
-                    <nav><ul><li><a href="#classic-mode">Classic Mode</a><ul><li><a href="#booting-the-kernel">Booting the Kernel</a></li><li><a href="#frameworkbundle-split">FrameworkBundle Split</a></li><li><a href="#resolving-env-vars">Resolving ENVVARs</a></li><li><a href="#compiled-eventdispatcher">Compiled EventDispatcher</a></li></ul></li><li><a href="#worker-mode">Worker Mode</a><ul><li><a href="#garbage-collection-in-the-runner">Garbage Collection in the Runner</a></li><li><a href="#matched-route-log">Matched Route Log</a></li><li><a href="#error-handler-loggers">ErrorHandler Loggers</a></li><li><a href="#controller-attributes">Controller Attributes</a></li><li><a href="#request-bags">Request Bags</a></li></ul></li><li><a href="#results">Results</a></li><li><a href="#serializer">What About the Serializer?</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
-                </details>
-            </aside>
-            <div class="nine columns post-content">
-                <p>In <a href="/2026/11/06/blazingly-phpast-symfony-81.html">Blazingly PHPast Symfony 8.1</a>,
+    <aside class="three columns">
+        <details class="toc">
+            <summary>Contents</summary>
+            <nav><ul><li><a href="#classic-mode">Classic Mode</a><ul><li><a href="#booting-the-kernel">Booting the Kernel</a></li><li><a href="#frameworkbundle-split">FrameworkBundle Split</a></li><li><a href="#resolving-env-vars">Resolving ENVVARs</a></li><li><a href="#compiled-eventdispatcher">Compiled EventDispatcher</a></li></ul></li><li><a href="#worker-mode">Worker Mode</a><ul><li><a href="#garbage-collection-in-the-runner">Garbage Collection in the Runner</a></li><li><a href="#matched-route-log">Matched Route Log</a></li><li><a href="#error-handler-loggers">ErrorHandler Loggers</a></li><li><a href="#controller-attributes">Controller Attributes</a></li><li><a href="#request-bags">Request Bags</a></li></ul></li><li><a href="#results">Results</a></li><li><a href="#serializer">What About the Serializer?</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+        </details>
+    </aside>
+    <div class="nine columns post-content">
+        <p>In <a href="/2026/11/06/blazingly-phpast-symfony-81.html">Blazingly PHPast Symfony 8.1</a>,
 we submited an idiomatic Symfony app to a challenge where we try to handle as many users as possible,
 on a "cheap" $12 server (1 VCPU, 2 GB RAM, SQLite database).</p>
 
@@ -1398,62 +1398,62 @@ that's now the biggest single cost of rebuilding the kernel on every request</li
 
 <p>Looks like it's time to wait for Symfony 8.3!</p>
 
-            </div>
-        </div>
-        <script type="text/javascript">
-            (function () {
-                var toc = document.querySelector('.toc');
-                var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
-                var links = toc.querySelectorAll('nav a');
+    </div>
+</div>
+<script type="text/javascript">
+    (function () {
+        var toc = document.querySelector('.toc');
+        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
+        var links = toc.querySelectorAll('nav a');
 
-                // Sidebar on wide screens (always open), collapsible block otherwise
-                var wide = window.matchMedia('(min-width: 1300px)');
-                var syncOpen = function () { toc.open = wide.matches; };
-                syncOpen();
-                wide.addEventListener('change', syncOpen);
-                toc.addEventListener('click', function (event) {
-                    if (wide.matches && 'SUMMARY' === event.target.tagName) {
-                        event.preventDefault();
-                    }
-                    if (!wide.matches && 'A' === event.target.tagName) {
-                        toc.open = false;
-                    }
-                });
+        // Sidebar on wide screens (always open), collapsible block otherwise
+        var wide = window.matchMedia('(min-width: 1300px)');
+        var syncOpen = function () { toc.open = wide.matches; };
+        syncOpen();
+        wide.addEventListener('change', syncOpen);
+        toc.addEventListener('click', function (event) {
+            if (wide.matches && 'SUMMARY' === event.target.tagName) {
+                event.preventDefault();
+            }
+            if (!wide.matches && 'A' === event.target.tagName) {
+                toc.open = false;
+            }
+        });
 
-                // Highlight the section currently being read
-                var current = null;
-                var highlight = function () {
-                    var active = null;
-                    headings.forEach(function (heading, index) {
-                        if (heading.getBoundingClientRect().top < 100) {
-                            active = links[index];
-                        }
-                    });
-                    if (active === current) {
-                        return;
-                    }
-                    if (null !== current) {
-                        current.classList.remove('active');
-                    }
-                    if (null !== active) {
-                        active.classList.add('active');
-                    }
-                    current = active;
-                };
-                var ticking = false;
-                window.addEventListener('scroll', function () {
-                    if (ticking) {
-                        return;
-                    }
-                    ticking = true;
-                    window.requestAnimationFrame(function () {
-                        highlight();
-                        ticking = false;
-                    });
-                }, {passive: true});
+        // Highlight the section currently being read
+        var current = null;
+        var highlight = function () {
+            var active = null;
+            headings.forEach(function (heading, index) {
+                if (heading.getBoundingClientRect().top < 100) {
+                    active = links[index];
+                }
+            });
+            if (active === current) {
+                return;
+            }
+            if (null !== current) {
+                current.classList.remove('active');
+            }
+            if (null !== active) {
+                active.classList.add('active');
+            }
+            current = active;
+        };
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+            if (ticking) {
+                return;
+            }
+            ticking = true;
+            window.requestAnimationFrame(function () {
                 highlight();
-            })();
-        </script>
+                ticking = false;
+            });
+        }, {passive: true});
+        highlight();
+    })();
+</script>
     
             <footer>
                             <nav class="row post-nav">

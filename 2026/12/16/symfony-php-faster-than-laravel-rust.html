@@ -67,14 +67,14 @@
                 </header>
 
                         <div class="row toc-row">
-            <aside class="three columns">
-                <details class="toc">
-                    <summary>Contents</summary>
-                    <nav><ul><li><a href="#benchmarking">Benchmarking</a></li><li><a href="#results">Results</a><ul><li><a href="#symfony-reactphp">Symfony ReactPHP</a></li><li><a href="#symfony-swoole">Symfony Swoole</a></li><li><a href="#laravel-rust">Laravel Rust</a></li><li><a href="#symfony-frankenphp-worker-mode">Symfony FrankenPHP worker mode</a></li><li><a href="#laravel-go">Laravel Go</a></li><li><a href="#symfony-frankenphp-classic-mode">Symfony FrankenPHP classic mode</a></li><li><a href="#laravel-frankenphp-worker-mode">Laravel FrankenPHP worker mode</a></li></ul></li><li><a href="#conclusion">Conclusion</a><ul><li><a href="#breaking-php-boundaries">Breaking PHP boundaries</a></li></ul></li></ul></nav>
-                </details>
-            </aside>
-            <div class="nine columns post-content">
-                <p>On the 1st of December <a href="https://laravel.com/blog/introducing-laravel-for-rust">Laravel announced Laravel Rust</a>,
+    <aside class="three columns">
+        <details class="toc">
+            <summary>Contents</summary>
+            <nav><ul><li><a href="#benchmarking">Benchmarking</a></li><li><a href="#results">Results</a><ul><li><a href="#symfony-reactphp">Symfony ReactPHP</a></li><li><a href="#symfony-swoole">Symfony Swoole</a></li><li><a href="#laravel-rust">Laravel Rust</a></li><li><a href="#symfony-frankenphp-worker-mode">Symfony FrankenPHP worker mode</a></li><li><a href="#laravel-go">Laravel Go</a></li><li><a href="#symfony-frankenphp-classic-mode">Symfony FrankenPHP classic mode</a></li><li><a href="#laravel-frankenphp-worker-mode">Laravel FrankenPHP worker mode</a></li></ul></li><li><a href="#conclusion">Conclusion</a><ul><li><a href="#breaking-php-boundaries">Breaking PHP boundaries</a></li></ul></li></ul></nav>
+        </details>
+    </aside>
+    <div class="nine columns post-content">
+        <p>On the 1st of December <a href="https://laravel.com/blog/introducing-laravel-for-rust">Laravel announced Laravel Rust</a>,
 and on the 2nd of December <a href="https://laravel.com/blog/introducing-laravel-for-go">Laravel Go</a>.</p>
 
 <p>Taylor Otwell, Laravel's creator, explained why on Twitter:</p>
@@ -786,62 +786,62 @@ given at API Platform Con 2026</li>
 <li>and <a href="https://live.symfony.com/wikipedia/talk#1">slides</a> from his SymfonyCon Warsaw 2026 talk</li>
 </ul>
 
-            </div>
-        </div>
-        <script type="text/javascript">
-            (function () {
-                var toc = document.querySelector('.toc');
-                var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
-                var links = toc.querySelectorAll('nav a');
+    </div>
+</div>
+<script type="text/javascript">
+    (function () {
+        var toc = document.querySelector('.toc');
+        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
+        var links = toc.querySelectorAll('nav a');
 
-                // Sidebar on wide screens (always open), collapsible block otherwise
-                var wide = window.matchMedia('(min-width: 1300px)');
-                var syncOpen = function () { toc.open = wide.matches; };
-                syncOpen();
-                wide.addEventListener('change', syncOpen);
-                toc.addEventListener('click', function (event) {
-                    if (wide.matches && 'SUMMARY' === event.target.tagName) {
-                        event.preventDefault();
-                    }
-                    if (!wide.matches && 'A' === event.target.tagName) {
-                        toc.open = false;
-                    }
-                });
+        // Sidebar on wide screens (always open), collapsible block otherwise
+        var wide = window.matchMedia('(min-width: 1300px)');
+        var syncOpen = function () { toc.open = wide.matches; };
+        syncOpen();
+        wide.addEventListener('change', syncOpen);
+        toc.addEventListener('click', function (event) {
+            if (wide.matches && 'SUMMARY' === event.target.tagName) {
+                event.preventDefault();
+            }
+            if (!wide.matches && 'A' === event.target.tagName) {
+                toc.open = false;
+            }
+        });
 
-                // Highlight the section currently being read
-                var current = null;
-                var highlight = function () {
-                    var active = null;
-                    headings.forEach(function (heading, index) {
-                        if (heading.getBoundingClientRect().top < 100) {
-                            active = links[index];
-                        }
-                    });
-                    if (active === current) {
-                        return;
-                    }
-                    if (null !== current) {
-                        current.classList.remove('active');
-                    }
-                    if (null !== active) {
-                        active.classList.add('active');
-                    }
-                    current = active;
-                };
-                var ticking = false;
-                window.addEventListener('scroll', function () {
-                    if (ticking) {
-                        return;
-                    }
-                    ticking = true;
-                    window.requestAnimationFrame(function () {
-                        highlight();
-                        ticking = false;
-                    });
-                }, {passive: true});
+        // Highlight the section currently being read
+        var current = null;
+        var highlight = function () {
+            var active = null;
+            headings.forEach(function (heading, index) {
+                if (heading.getBoundingClientRect().top < 100) {
+                    active = links[index];
+                }
+            });
+            if (active === current) {
+                return;
+            }
+            if (null !== current) {
+                current.classList.remove('active');
+            }
+            if (null !== active) {
+                active.classList.add('active');
+            }
+            current = active;
+        };
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+            if (ticking) {
+                return;
+            }
+            ticking = true;
+            window.requestAnimationFrame(function () {
                 highlight();
-            })();
-        </script>
+                ticking = false;
+            });
+        }, {passive: true});
+        highlight();
+    })();
+</script>
     
             <footer>
                             <nav class="row post-nav">

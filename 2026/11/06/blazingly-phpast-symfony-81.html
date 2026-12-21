@@ -65,14 +65,14 @@
                 </header>
 
                         <div class="row toc-row">
-            <aside class="three columns">
-                <details class="toc">
-                    <summary>Contents</summary>
-                    <nav><ul><li><a href="#the-rules">The rules</a></li><li><a href="#defaults">Defaults (p0)</a><ul><li><a href="#controller">Controller</a></li><li><a href="#vo-and-validation">VO and Validation</a></li><li><a href="#doctrine-entity-and-serializer">Doctrine Entity and Serializer</a></li><li><a href="#doctrine-repository">Doctrine Repository</a></li><li><a href="#firewall-config">Firewall config</a></li><li><a href="#doctrine-config">Doctrine config</a></li><li><a href="#sqlite-dbal-middleware">SQLite DBAL Middleware</a></li><li><a href="#caddyfile">Caddyfile</a></li></ul></li><li><a href="#benchmarking">Benchmarking</a><ul><li><a href="#results-p0">p0 results</a></li></ul></li><li><a href="#tuned-config">Tuned Config (p1-p3)</a><ul><li><a href="#results-p3">p3 results</a></li></ul></li><li><a href="#read-model">Read Model (p4)</a><ul><li><a href="#results-p4">p4 results</a></li></ul></li><li><a href="#jsonstreamer">JsonStreamer (p5)</a><ul><li><a href="#results-p5">p5 results</a></li></ul></li><li><a href="#plain-sql-reads">Plain SQL Reads (p6)</a><ul><li><a href="#results-p6">p6 results</a></li></ul></li><li><a href="#persistent-connection">Persistent Connection (p7)</a><ul><li><a href="#results-p7">p7 results</a></li></ul></li><li><a href="#dbal-instead-of-orm">DBAL instead of ORM (p8-p9)</a><ul><li><a href="#plain-sql-writes">Plain SQL Writes (p8)</a></li><li><a href="#results-p8">p8 results</a></li><li><a href="#no-orm">No ORM (p9)</a></li><li><a href="#results-p9">p9 results</a></li></ul></li><li><a href="#extract-till-you-drop">Extract Till You Drop (p10-p12)</a><ul><li><a href="#no-serializer-no-validator">No Serializer, No Validator (p10)</a></li><li><a href="#results-p10">p10 results</a></li><li><a href="#reused-prepared-statements">Reused Prepared Statements (p11)</a></li><li><a href="#results-p11">p11 results</a></li><li><a href="#sqlite-writes-the-json">SQLite Writes the JSON (p12)</a></li><li><a href="#results-p12">p12 results</a></li></ul></li><li><a href="#experiments">Experiments</a><ul><li><a href="#memory-leaks">Memory Leaks</a></li></ul></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
-                </details>
-            </aside>
-            <div class="nine columns post-content">
-                <p><a href="https://www.youtube.com/@arjay_the_dev">Arjay McCandless</a>, an ex Amazon Backend Engineer,
+    <aside class="three columns">
+        <details class="toc">
+            <summary>Contents</summary>
+            <nav><ul><li><a href="#the-rules">The rules</a></li><li><a href="#defaults">Defaults (p0)</a><ul><li><a href="#controller">Controller</a></li><li><a href="#vo-and-validation">VO and Validation</a></li><li><a href="#doctrine-entity-and-serializer">Doctrine Entity and Serializer</a></li><li><a href="#doctrine-repository">Doctrine Repository</a></li><li><a href="#firewall-config">Firewall config</a></li><li><a href="#doctrine-config">Doctrine config</a></li><li><a href="#sqlite-dbal-middleware">SQLite DBAL Middleware</a></li><li><a href="#caddyfile">Caddyfile</a></li></ul></li><li><a href="#benchmarking">Benchmarking</a><ul><li><a href="#results-p0">p0 results</a></li></ul></li><li><a href="#tuned-config">Tuned Config (p1-p3)</a><ul><li><a href="#results-p3">p3 results</a></li></ul></li><li><a href="#read-model">Read Model (p4)</a><ul><li><a href="#results-p4">p4 results</a></li></ul></li><li><a href="#jsonstreamer">JsonStreamer (p5)</a><ul><li><a href="#results-p5">p5 results</a></li></ul></li><li><a href="#plain-sql-reads">Plain SQL Reads (p6)</a><ul><li><a href="#results-p6">p6 results</a></li></ul></li><li><a href="#persistent-connection">Persistent Connection (p7)</a><ul><li><a href="#results-p7">p7 results</a></li></ul></li><li><a href="#dbal-instead-of-orm">DBAL instead of ORM (p8-p9)</a><ul><li><a href="#plain-sql-writes">Plain SQL Writes (p8)</a></li><li><a href="#results-p8">p8 results</a></li><li><a href="#no-orm">No ORM (p9)</a></li><li><a href="#results-p9">p9 results</a></li></ul></li><li><a href="#extract-till-you-drop">Extract Till You Drop (p10-p12)</a><ul><li><a href="#no-serializer-no-validator">No Serializer, No Validator (p10)</a></li><li><a href="#results-p10">p10 results</a></li><li><a href="#reused-prepared-statements">Reused Prepared Statements (p11)</a></li><li><a href="#results-p11">p11 results</a></li><li><a href="#sqlite-writes-the-json">SQLite Writes the JSON (p12)</a></li><li><a href="#results-p12">p12 results</a></li></ul></li><li><a href="#experiments">Experiments</a><ul><li><a href="#memory-leaks">Memory Leaks</a></li></ul></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
+        </details>
+    </aside>
+    <div class="nine columns post-content">
+        <p><a href="https://www.youtube.com/@arjay_the_dev">Arjay McCandless</a>, an ex Amazon Backend Engineer,
 published an interesting challenge:</p>
 
 <ul>
@@ -3804,62 +3804,62 @@ one request at a time, with no event loop to batch work across requests (like th
 there's a line to be drawn and to me Symfony's HttpKernel, Routing,
 Dependency Injection, Security are all things to keep.</p>
 
-            </div>
-        </div>
-        <script type="text/javascript">
-            (function () {
-                var toc = document.querySelector('.toc');
-                var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
-                var links = toc.querySelectorAll('nav a');
+    </div>
+</div>
+<script type="text/javascript">
+    (function () {
+        var toc = document.querySelector('.toc');
+        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
+        var links = toc.querySelectorAll('nav a');
 
-                // Sidebar on wide screens (always open), collapsible block otherwise
-                var wide = window.matchMedia('(min-width: 1300px)');
-                var syncOpen = function () { toc.open = wide.matches; };
-                syncOpen();
-                wide.addEventListener('change', syncOpen);
-                toc.addEventListener('click', function (event) {
-                    if (wide.matches && 'SUMMARY' === event.target.tagName) {
-                        event.preventDefault();
-                    }
-                    if (!wide.matches && 'A' === event.target.tagName) {
-                        toc.open = false;
-                    }
-                });
+        // Sidebar on wide screens (always open), collapsible block otherwise
+        var wide = window.matchMedia('(min-width: 1300px)');
+        var syncOpen = function () { toc.open = wide.matches; };
+        syncOpen();
+        wide.addEventListener('change', syncOpen);
+        toc.addEventListener('click', function (event) {
+            if (wide.matches && 'SUMMARY' === event.target.tagName) {
+                event.preventDefault();
+            }
+            if (!wide.matches && 'A' === event.target.tagName) {
+                toc.open = false;
+            }
+        });
 
-                // Highlight the section currently being read
-                var current = null;
-                var highlight = function () {
-                    var active = null;
-                    headings.forEach(function (heading, index) {
-                        if (heading.getBoundingClientRect().top < 100) {
-                            active = links[index];
-                        }
-                    });
-                    if (active === current) {
-                        return;
-                    }
-                    if (null !== current) {
-                        current.classList.remove('active');
-                    }
-                    if (null !== active) {
-                        active.classList.add('active');
-                    }
-                    current = active;
-                };
-                var ticking = false;
-                window.addEventListener('scroll', function () {
-                    if (ticking) {
-                        return;
-                    }
-                    ticking = true;
-                    window.requestAnimationFrame(function () {
-                        highlight();
-                        ticking = false;
-                    });
-                }, {passive: true});
+        // Highlight the section currently being read
+        var current = null;
+        var highlight = function () {
+            var active = null;
+            headings.forEach(function (heading, index) {
+                if (heading.getBoundingClientRect().top < 100) {
+                    active = links[index];
+                }
+            });
+            if (active === current) {
+                return;
+            }
+            if (null !== current) {
+                current.classList.remove('active');
+            }
+            if (null !== active) {
+                active.classList.add('active');
+            }
+            current = active;
+        };
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+            if (ticking) {
+                return;
+            }
+            ticking = true;
+            window.requestAnimationFrame(function () {
                 highlight();
-            })();
-        </script>
+                ticking = false;
+            });
+        }, {passive: true});
+        highlight();
+    })();
+</script>
     
             <footer>
                             <nav class="row post-nav">
