@@ -6,7 +6,10 @@ tags:
     - introducing library
     - simple bus
     - command bus
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [Simple Bus](http://simplebus.github.io/MessageBus/) is a lightweight library
 created by [Matthias Noback](https://twitter.com/matthiasnoback) allowing you to

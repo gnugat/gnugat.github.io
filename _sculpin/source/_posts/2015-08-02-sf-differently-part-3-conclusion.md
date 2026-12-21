@@ -8,6 +8,8 @@ tags:
     - deprecated
 ---
 
+> **Deprecated**: This article has been deprecated.
+
 This series isn't really working for me, so I've decided to conclude it prematurely.
 Have a look at the first ones:
 

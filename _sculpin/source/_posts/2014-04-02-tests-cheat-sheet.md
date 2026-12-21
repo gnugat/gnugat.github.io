@@ -4,7 +4,10 @@ title: Tests cheat sheet
 description: "A cheat sheet summing up the series on tests: definitions, tools, Test Driven Development and Behavior Driven Development, with references."
 tags:
     - tests series
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [TL;DR: jump to the conclusion](#conclusion).
 

@@ -6,7 +6,10 @@ tags:
     - memio
     - pet project
     - introducing library
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: [PrettyPrinter](http://github.com/memio/pretty-printer) converts a
 > [Model](http://github.com/memio/model) into its PHP code (returns a string),

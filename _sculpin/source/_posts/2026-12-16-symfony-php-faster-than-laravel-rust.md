@@ -11,6 +11,7 @@ tags:
     - symfony
     - frankenphp
     - reactphp
+    - blazingly-phpast
 ---
 
 On the 1st of December [Laravel announced Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust),

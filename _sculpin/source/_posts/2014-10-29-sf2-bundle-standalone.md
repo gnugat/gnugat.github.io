@@ -4,7 +4,10 @@ title: Symfony2 Bundle, standalone
 description: "Embedding an application in a standalone Symfony2 bundle, to run its commands, browse its pages and write automated tests for it."
 tags:
     - symfony
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: Create an empty application in your bundle to allow people to test
 > it (manually or automatically) outside of an actual application.

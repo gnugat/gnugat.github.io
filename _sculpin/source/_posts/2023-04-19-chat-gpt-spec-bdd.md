@@ -10,7 +10,10 @@ tags:
     - specgen
     - phpspec
     - phpunit
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 Now that a couple of months have passed since its over hyped launch,
 surely [ChatGPT](https://openai.com/blog/chatgpt/) has found some

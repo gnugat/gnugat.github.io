@@ -4,7 +4,11 @@ title: "Tests: Tools overview"
 description: "An overview of PHP testing tools: PHPUnit for unit and functional tests, and Selenium, CasperJS or Goutte for user interface tests."
 tags:
     - tests series
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated, see
+> [PHPUnit Best Practices (Ultimate Guide)](/2025/07/31/phpunit-best-practices.html)
 
 This article is part of a series on Tests in general and on how to practice
 them:

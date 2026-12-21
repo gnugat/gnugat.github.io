@@ -5,13 +5,10 @@ description: "An introduction to Symfony's Session, which wraps $_SESSION and th
 tags:
     - symfony
     - introducing library
-    - reference
+    - deprecated
 ---
 
-> **Reference**: This article is intended to be as complete as possible and is
-> kept up to date.
-
-> *Last reviewed*: 22/02/2016.
+> **Deprecated**: This article has been deprecated.
 
 [TL;DR: jump to the conclusion](#conclusion).
 

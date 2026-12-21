@@ -6,7 +6,10 @@ tags:
     - introducing library
     - tactician
     - command bus
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 Just like [SimpleBus](/2015/08/04/simple-bus.html),
 [Tactician](https://tactician.thephpleague.com/) is a lightweight library created by

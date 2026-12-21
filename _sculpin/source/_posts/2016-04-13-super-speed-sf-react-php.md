@@ -6,6 +6,7 @@ image: /images/super-speed-sf-react-php-graph.png
 tags:
     - symfony
     - reactphp
+    - blazingly-phpast
 ---
 
 > **TL;DR**: Run your application as a HTTP server to increase its performances.

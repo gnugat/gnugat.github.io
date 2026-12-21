@@ -6,7 +6,10 @@ tags:
     - introducing library
     - diactoros
     - psr-7
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 [Zend Diactoros](https://github.com/zendframework/zend-diactoros) is a lightweight
 library providing implementations for [PSR-7 interfaces](http://www.php-fig.org/psr/psr-7/).

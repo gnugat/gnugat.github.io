@@ -8,7 +8,10 @@ tags:
     - phpspec
     - pet project
     - introducing library
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 > **TL;DR**: [SpecGen](http://github.com/memio/spec-gen) is a [phpspec](http://phpspec.net)
 > extension that improves its code generator. Currently available: type hinted method arguments.

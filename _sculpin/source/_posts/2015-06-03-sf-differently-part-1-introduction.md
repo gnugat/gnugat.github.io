@@ -8,6 +8,8 @@ tags:
     - deprecated
 ---
 
+> **Deprecated**: This article has been deprecated.
+
 [Symfony](https://symfony.com) is an amazing HTTP framework which powers
 [high traffic websites](http://labs.octivi.com/handling-1-billion-requests-a-week-with-symfony2/).
 Performance shouldn't be a concern when first creating a website, because between

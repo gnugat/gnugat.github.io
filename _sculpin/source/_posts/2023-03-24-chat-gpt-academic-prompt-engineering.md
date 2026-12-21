@@ -2,8 +2,12 @@
 layout: post
 title: "ChatGPT: fluff or not? Academic Prompt Engineering"
 description: "Is ChatGPT fluff, or actually useful? Trying out academic prompt engineering techniques: X-shot, Chain of Thought and Generated Knowledge prompting."
-tags: ChatGPT
+tags:
+    - ChatGPT
+    - deprecated
 ---
+
+> **Deprecated**: This article has been deprecated.
 
 Now that a couple of months have passed since its over hyped launch,
 surely [ChatGPT](https://openai.com/blog/chatgpt/) has found some
