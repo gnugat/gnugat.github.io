@@ -22,6 +22,7 @@
     <meta property="article:published_time" content="2014-04-30T00:00:00+01:00">
     <meta property="article:author" content="Loïc Faugeron">
         <meta property="article:tag" content="php">
+        <meta property="article:tag" content="reference">
                 <link rel="alternate" href="https://gnugat.github.io/feed/atom.xml" type="application/atom+xml" title="Loïc Faugeron"/>
     
     <link rel="stylesheet" href="https://gnugat.github.io/css/normalize.css">
@@ -59,12 +60,19 @@
 </h2>
                             <nav>
                                                             <a class="button " href="https://gnugat.github.io/tags/php">php</a>
+                                                                                        <a class="button button-reference" href="https://gnugat.github.io/tags/reference">reference</a>
                     </nav>
                 </header>
 
-                        <p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+                        <blockquote>
+  <p><strong>Edit</strong>: brought up to date on 2026-12-21: since PHP 7.0, generators can return a value
+  (retrieved with <code>getReturn()</code>) and delegate to other generators with <code>yield from</code>.
+  Since PHP 8.1, Fibers can also pause and resume a function.</p>
+</blockquote>
 
-<p>In PHP ~5.5, a function containing <code>yield</code> becomes an instance of the
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+
+<p>Since PHP 5.5, a function containing <code>yield</code> becomes an instance of the
 <a href="http://php.net/manual/en/class.generator.php"><code>Generator</code> class</a>, which acts
 like an iterator.</p>
 
@@ -74,7 +82,8 @@ current yield to the next one.</p>
 <p>Thanks to the <code>send</code> method, the <code>Generator</code> class acts also as a corroutine:
 you can send the returned value of the <code>yield</code> occurence.</p>
 
-<p>A <code>Generator</code> function cannot return a value.</p>
+<p>Since PHP 7.0, a <code>Generator</code> function can also return a value,
+which can be retrieved with <code>getReturn</code> once the generator has finished.</p>
 
 <h2 id="generator-api">Generator API</h2>
 
@@ -89,7 +98,9 @@ you can send the returned value of the <code>yield</code> occurence.</p>
     public function rewind();
 
     public function send($value); // Sends the value to be returned by the current yield, and resumes execution.
-    public function throw(Exception $e); // Replaces the current yield with `throw $e;`
+    public function throw(Throwable $e); // Replaces the current yield with `throw $e;`
+
+    public function getReturn(); // The returned value, once the generator has finished (PHP 7.0).
 }
 </code></pre>
 
@@ -150,6 +161,41 @@ foreach ($c as $number) {
     }
 }
 </code></pre>
+
+<h3 id="return-and-delegation-example">Return and delegation example</h3>
+
+<p>Since PHP 7.0, <code>yield from</code> yields all the values of another generator,
+and evaluates to the value that generator returned:</p>
+
+<pre><code class="php">function inner()
+{
+    yield 1;
+    yield 2;
+
+    return 3;
+}
+
+function outer()
+{
+    $returned = yield from inner();
+    yield $returned;
+}
+
+foreach (outer() as $value) {
+    echo $value; // outputs 1, then 2, then 3.
+}
+
+$generator = inner();
+foreach ($generator as $value) {
+}
+echo $generator-&gt;getReturn(); // outputs 3
+</code></pre>
+
+<blockquote>
+  <p><strong>Note</strong>: since PHP 8.1, <a href="https://www.php.net/manual/en/language.fibers.php">Fibers</a>
+  can also pause and resume a function, from anywhere in its call stack,
+  without having to turn it into a generator.</p>
+</blockquote>
 
 <h2 id="links-to-use-cases">Links to use cases</h2>
 

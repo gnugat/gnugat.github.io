@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -1866,7 +1866,12 @@ you.</p>
             <link href="https://gnugat.github.io/2014/06/04/php-tokenizer.html"/>
             <updated>2014-06-04T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/06/04/php-tokenizer.html</id>
-            <content type="html"><![CDATA[<p>The <a href="http://www.php.net/manual/en/book.tokenizer.php">PHP Tokenizer documentation</a>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Edit</strong>: brought up to date on 2026-12-21: fixed the example's output to match PHP 8.4
+  (<code>T_LNUMBER</code>, indentation in whitespace tokens), and added the <code>PhpToken</code> class from PHP 8.0.</p>
+</blockquote>
+
+<p>The <a href="http://www.php.net/manual/en/book.tokenizer.php">PHP Tokenizer documentation</a>
 looks a bit empty, and you have to try it out by yourself to understand how it
 works.</p>
 
@@ -1945,7 +1950,7 @@ $tokens = token_get_all($code);
     array(T_WHITESPACE, "\n", 6),
     "{",
     // Line 7
-    array(T_WHITESPACE, "\n", 7),
+    array(T_WHITESPACE, "\n    ", 7), // Indentation is part of the whitespace
     // Line 8
     array(T_FOR, "for", 8),
     array(T_WHITESPACE, " ", 8),
@@ -1954,7 +1959,7 @@ $tokens = token_get_all($code);
     array(T_WHITESPACE, " ", 8),
     "=",
     array(T_WHITESPACE, " ", 8),
-    array(T_NUM, "0", 8),
+    array(T_LNUMBER, "0", 8),
     ";",
     array(T_WHITESPACE, " ", 8),
     array(T_ISSET, "isset", 8),
@@ -1970,7 +1975,7 @@ $tokens = token_get_all($code);
     array(T_INC, "++", 8),
     ")",
     ";",
-    array(T_WHITESPACE, "\n\n", 8), // Double new line in one token
+    array(T_WHITESPACE, "\n\n    ", 8), // Double new line in one token
     // Line 10
     array(T_RETURN, "return", 10),
     array(T_WHITESPACE, " ", 10),
@@ -1983,11 +1988,35 @@ $tokens = token_get_all($code);
 
 <p>As you can see some things might seem odd, but once you know it you can start
 manipulating the tokens. You should rely only on constants because their value
-might vary between versions (e.g. <code>T_OPEN_TAG</code> is <code>376</code> in 5.6 and <code>374</code> in
-5.5).</p>
+might vary between versions (e.g. <code>T_OPEN_TAG</code> is <code>376</code> in 5.6, <code>374</code> in
+5.5 and <code>393</code> in 8.4).</p>
 
 <p>If you want to display a readable representation of the token's constant values,
 use <code>token_name($token)</code>.</p>
+
+<h2 id="phptoken">PhpToken</h2>
+
+<p>Since PHP 8.0, <code>PhpToken::tokenize($source)</code> returns the same tokens as objects,
+including the single characters that <code>token_get_all</code> returns as plain strings:</p>
+
+<pre><code class="php">&lt;?php
+foreach (PhpToken::tokenize('&lt;?php echo $a;') as $token) {
+    echo "{$token-&gt;getTokenName()} {$token-&gt;text} {$token-&gt;line}\n";
+}
+</code></pre>
+
+<p>Should produce:</p>
+
+<pre><code>T_OPEN_TAG &lt;?php  1
+T_ECHO echo 1
+T_WHITESPACE   1
+T_VARIABLE $a 1
+; ; 1
+</code></pre>
+
+<p>Each <code>PhpToken</code> has an <code>id</code> (the token constant, or the character's code),
+a <code>text</code>, a <code>line</code> and a <code>pos</code> (its offset in the source),
+as well as methods such as <code>is()</code> and <code>isIgnorable()</code>.</p>
 
 <h2 id="further-resources">Further resources</h2>
 
@@ -1997,6 +2026,7 @@ use <code>token_name($token)</code>.</p>
 <li><a href="http://www.php.net/manual/en/book.tokenizer.php">Tokenizer documentation</a></li>
 <li><a href="http://www.php.net/manual/en/function.token-name.php">token_name documentation</a></li>
 <li><a href="http://www.php.net/manual/en/function.token-get-all.php">token_get_all documentation</a></li>
+<li><a href="https://www.php.net/manual/en/class.phptoken.php">PhpToken documentation</a></li>
 <li><a href="http://www.php.net/manual/en/tokens.php">list of PHP tokens</a></li>
 <li><a href="https://github.com/php/php-src/blob/master/Zend/zend_language_parser.y">PHP grammar rules</a></li>
 <li><a href="http://stackoverflow.com/a/2751170/3437428">How to get the entire function from a file? on Stack Overflow</a></li>
@@ -2014,9 +2044,15 @@ use <code>token_name($token)</code>.</p>
             <link href="https://gnugat.github.io/2014/04/30/php-generators-and-coroutines.html"/>
             <updated>2014-04-30T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/04/30/php-generators-and-coroutines.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Edit</strong>: brought up to date on 2026-12-21: since PHP 7.0, generators can return a value
+  (retrieved with <code>getReturn()</code>) and delegate to other generators with <code>yield from</code>.
+  Since PHP 8.1, Fibers can also pause and resume a function.</p>
+</blockquote>
 
-<p>In PHP ~5.5, a function containing <code>yield</code> becomes an instance of the
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+
+<p>Since PHP 5.5, a function containing <code>yield</code> becomes an instance of the
 <a href="http://php.net/manual/en/class.generator.php"><code>Generator</code> class</a>, which acts
 like an iterator.</p>
 
@@ -2026,7 +2062,8 @@ current yield to the next one.</p>
 <p>Thanks to the <code>send</code> method, the <code>Generator</code> class acts also as a corroutine:
 you can send the returned value of the <code>yield</code> occurence.</p>
 
-<p>A <code>Generator</code> function cannot return a value.</p>
+<p>Since PHP 7.0, a <code>Generator</code> function can also return a value,
+which can be retrieved with <code>getReturn</code> once the generator has finished.</p>
 
 <h2 id="generator-api">Generator API</h2>
 
@@ -2041,7 +2078,9 @@ you can send the returned value of the <code>yield</code> occurence.</p>
     public function rewind();
 
     public function send($value); // Sends the value to be returned by the current yield, and resumes execution.
-    public function throw(Exception $e); // Replaces the current yield with `throw $e;`
+    public function throw(Throwable $e); // Replaces the current yield with `throw $e;`
+
+    public function getReturn(); // The returned value, once the generator has finished (PHP 7.0).
 }
 </code></pre>
 
@@ -2102,6 +2141,41 @@ foreach ($c as $number) {
     }
 }
 </code></pre>
+
+<h3 id="return-and-delegation-example">Return and delegation example</h3>
+
+<p>Since PHP 7.0, <code>yield from</code> yields all the values of another generator,
+and evaluates to the value that generator returned:</p>
+
+<pre><code class="php">function inner()
+{
+    yield 1;
+    yield 2;
+
+    return 3;
+}
+
+function outer()
+{
+    $returned = yield from inner();
+    yield $returned;
+}
+
+foreach (outer() as $value) {
+    echo $value; // outputs 1, then 2, then 3.
+}
+
+$generator = inner();
+foreach ($generator as $value) {
+}
+echo $generator-&gt;getReturn(); // outputs 3
+</code></pre>
+
+<blockquote>
+  <p><strong>Note</strong>: since PHP 8.1, <a href="https://www.php.net/manual/en/language.fibers.php">Fibers</a>
+  can also pause and resume a function, from anywhere in its call stack,
+  without having to turn it into a generator.</p>
+</blockquote>
 
 <h2 id="links-to-use-cases">Links to use cases</h2>
 

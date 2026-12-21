@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -228,7 +228,11 @@ even if, like every principles, it cannot be applied everywhere.</p>
             <link href="https://gnugat.github.io/2014/05/14/open-closed-principle-by-example.html"/>
             <updated>2014-05-14T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/05/14/open-closed-principle-by-example.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This week I've read two articles, which just have been published, on the
 Open/Closed principle:</p>

@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -13,7 +13,11 @@
             <link href="https://gnugat.github.io/2015/08/02/sf-differently-part-3-conclusion.html"/>
             <updated>2015-08-02T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/08/02/sf-differently-part-3-conclusion.html</id>
-            <content type="html"><![CDATA[<p>This series isn't really working for me, so I've decided to conclude it prematurely.
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>This series isn't really working for me, so I've decided to conclude it prematurely.
 Have a look at the first ones:</p>
 
 <ol>
@@ -94,7 +98,11 @@ called.</p>
             <link href="https://gnugat.github.io/2015/06/10/sf-differently-part-2-bootstrap.html"/>
             <updated>2015-06-10T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/06/10/sf-differently-part-2-bootstrap.html</id>
-            <content type="html"><![CDATA[<p>This is the second article of the <a href="https://symfony.com">Symfony</a> Differently series,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>This is the second article of the <a href="https://symfony.com">Symfony</a> Differently series,
 Have a look at the first one: <a href="/2015/06/03/sf-differently-part-1-introduction.html">Introduction</a>.</p>
 
 <p>Our goal in this post is to bootstrap an application to then create a search endpoint for items.
@@ -507,7 +515,11 @@ application in the future, we've chosen to stay consistent with the rest.</p>
             <link href="https://gnugat.github.io/2015/06/03/sf-differently-part-1-introduction.html"/>
             <updated>2015-06-03T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/06/03/sf-differently-part-1-introduction.html</id>
-            <content type="html"><![CDATA[<p><a href="https://symfony.com">Symfony</a> is an amazing HTTP framework which powers
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="https://symfony.com">Symfony</a> is an amazing HTTP framework which powers
 <a href="http://labs.octivi.com/handling-1-billion-requests-a-week-with-symfony2/">high traffic websites</a>.
 Performance shouldn't be a concern when first creating a website, because between
 the time it is launched and the time it actually has a high traffic many things

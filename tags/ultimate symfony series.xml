@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -14,8 +14,7 @@
             <updated>2016-04-06T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/04/06/ultimate-symfony-cli-example.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Practice makes Better.</p>
 </blockquote>
@@ -508,8 +507,7 @@ them with third party libraries</li>
             <updated>2016-03-30T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/03/30/ultimate-symfony-web-example.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Practice makes Better.</p>
 </blockquote>
@@ -1240,8 +1238,7 @@ templating engine, such as Twig, from our controller.</p>
             <updated>2016-03-24T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/24/ultimate-symfony-api-example.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Practice makes Better.</p>
 </blockquote>
@@ -1981,8 +1978,7 @@ them with third party libraries</li>
             <updated>2016-03-16T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/16/ultimate-symfony-skeleton.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Start by putting everything in <code>AppBundle</code> until we have a better
   idea of what the project looks like and how to organize it.</p>
@@ -2417,8 +2413,7 @@ by <a href="http://williamdurand.fr/">William Durand</a></li>
             <updated>2016-03-09T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/09/ultimate-symfony-bundle.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Configure services from a third party library in a Bundle.</p>
 </blockquote>
@@ -2871,8 +2866,7 @@ one. It comes with the bare minimum (it follows a "add what you need" philosohpy
             <updated>2016-03-02T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/02/ultimate-symfony-console.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: <code>$statusCode = $application-&gt;run($input);</code></p>
 </blockquote>
@@ -3124,8 +3118,7 @@ class SymfonyStyle
             <updated>2016-02-24T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/24/ultimate-symfony-dependency-injection.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Make Dependency Injection easy by moving class construction in
   configuration files.</p>
@@ -3760,8 +3753,7 @@ so the number of services doesn't impact the performances of the application.</p
             <updated>2016-02-17T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/17/ultimate-symfony-routing.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>:</p>
 
@@ -4028,8 +4020,7 @@ class appDevUrlMatcher extends Symfony\Bundle\FrameworkBundle\Routing\Redirectab
             <updated>2016-02-10T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/10/ultimate-symfony-event-dispatcher.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>:</p>
 
@@ -4461,8 +4452,7 @@ own code "Open for extension, but Close to modification"
             <updated>2016-02-03T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/03/ultimate-symfony-http-kernel.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: <code>$response = $httpKernel-&gt;handle($request);</code></p>
 </blockquote>

@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -13,7 +13,11 @@
             <link href="https://gnugat.github.io/2016/06/15/mars-rover-introduction.html"/>
             <updated>2016-06-15T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/06/15/mars-rover-introduction.html</id>
-            <content type="html"><![CDATA[<p>Welcome to this Mars Rover series where we're going to practice the followings:</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Welcome to this Mars Rover series where we're going to practice the followings:</p>
 
 <ul>
 <li>Monolithic Repositories (MonoRepo)</li>

@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -14,6 +14,8 @@
             <updated>2015-05-28T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/28/spec-gen-0-3.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> v0.3 inserts a property for each constructor argument.</p>
 </blockquote>
 
@@ -175,6 +177,8 @@ probably be about using it for collaborators.</p>
             <updated>2015-05-20T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/20/spec-gen-0-2.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> v0.2 inserts use statements.</p>
 </blockquote>
 
@@ -367,6 +371,8 @@ of a new generator: insertion of properties when the method is a constructor.</p
             <updated>2015-05-13T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/13/memio-spec-gen.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> is a <a href="http://phpspec.net">phpspec</a>
   extension that improves its code generator. Currently available: type hinted method arguments.</p>
 </blockquote>
@@ -692,6 +698,8 @@ generation.</p>
             <updated>2015-05-06T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/06/memio.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://memio.github.io/memio">Memio</a> is a PHP code generator library,
   the main repository provides integration with Twig templates, but by using the
   smaller package <code>pretty-printer</code> on its own it is possible to be decoupled from any template engines.</p>
@@ -883,6 +891,8 @@ code generator.</p>
             <updated>2015-04-29T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/29/memio-pretty-printer.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/pretty-printer">PrettyPrinter</a> converts a
   <a href="http://github.com/memio/model">Model</a> into its PHP code (returns a string),
   using <a href="http://twig.sensiolabs.org/">Twig templates</a>.</p>
@@ -1073,6 +1083,8 @@ but we can install Memio's TwigTemplateEngine package .</p>
             <updated>2015-04-22T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/22/memio-validator-linter.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Write <a href="http://github.com/memio/validator">constraints</a> to check
   <a href="http://github.com/memio/model">models</a> integrity.
   <a href="http://github.com/memio/linter">Linter</a> constraints (e.g. syntax error) are already available.</p>
@@ -1234,6 +1246,8 @@ are valid. Linter is a set of constraints ready to use, allowing to prevent synt
             <updated>2015-04-15T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/15/memio-models.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Describe code by building <a href="http://github.com/memio/model">models</a>.</p>
 </blockquote>
 
@@ -1393,6 +1407,8 @@ function phpspec_generator($methodName, array $arguments) {
             <updated>2015-04-08T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/08/introducing-memio-code-generator.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Work in Progress: Memio, a library for PHP code generation.</p>
 </blockquote>
 

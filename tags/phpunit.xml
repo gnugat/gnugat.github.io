@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -1961,7 +1961,11 @@ or as "executed everytime the test class is instanciated"?</p>
             <link href="https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html"/>
             <updated>2023-04-19T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html</id>
-            <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
 

@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -13,7 +13,11 @@
             <link href="https://gnugat.github.io/2014/04/02/tests-cheat-sheet.html"/>
             <updated>2014-04-02T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/04/02/tests-cheat-sheet.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article concludes the series on Tests:</p>
 
@@ -241,7 +245,11 @@ to you?</p>
             <link href="https://gnugat.github.io/2014/03/26/behat-quick-tour.html"/>
             <updated>2014-03-26T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/03/26/behat-quick-tour.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
 them:</p>
@@ -621,7 +629,11 @@ help you on story BDD:</p>
             <link href="https://gnugat.github.io/2014/03/11/phpspec-quick-tour.html"/>
             <updated>2014-03-11T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/03/11/phpspec-quick-tour.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
 them:</p>
@@ -1012,7 +1024,12 @@ misconceptions. If you're part of the sceptics,
             <link href="https://gnugat.github.io/2014/02/12/tests-tools-overview.html"/>
             <updated>2014-02-12T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/02/12/tests-tools-overview.html</id>
-            <content type="html"><![CDATA[<p>This article is part of a series on Tests in general and on how to practice
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated, see
+  <a href="/2025/07/31/phpunit-best-practices.html">PHPUnit Best Practices (Ultimate Guide)</a></p>
+</blockquote>
+
+<p>This article is part of a series on Tests in general and on how to practice
 them:</p>
 
 <ol>

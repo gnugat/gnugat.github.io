@@ -3,7 +3,7 @@
     <title><![CDATA[Loïc Faugeron]]></title>
     <link href="https://gnugat.github.io/feed/atom.xml" rel="self"/>
     <link href="https://gnugat.github.io/"/>
-    <updated>2026-12-21T18:05:30+00:00</updated>
+    <updated>2026-12-21T21:24:15+00:00</updated>
     <id>http://gnugat.github.com</id>
             <author>
             <name><![CDATA[Loïc Faugeron]]></name>            <email><![CDATA[faugeron.loic@gmail.com]]></email>        </author>
@@ -17322,7 +17322,11 @@ or as "executed everytime the test class is instanciated"?</p>
             <link href="https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html"/>
             <updated>2023-04-19T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2023/04/19/chat-gpt-spec-bdd.html</id>
-            <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
 
@@ -17874,7 +17878,11 @@ the quest continues.</p>
             <link href="https://gnugat.github.io/2023/04/04/chat-gpt-goldfish-memory.html"/>
             <updated>2023-04-04T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2023/04/04/chat-gpt-goldfish-memory.html</id>
-            <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
 
@@ -18075,7 +18083,11 @@ for generating content. The quest continues.</p>
             <link href="https://gnugat.github.io/2023/03/24/chat-gpt-academic-prompt-engineering.html"/>
             <updated>2023-03-24T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2023/03/24/chat-gpt-academic-prompt-engineering.html</id>
-            <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
 
@@ -18222,7 +18234,11 @@ it still seems worth exploring its potential for generating content. The quest c
             <link href="https://gnugat.github.io/2023/03/01/chat-gpt.html"/>
             <updated>2023-03-01T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2023/03/01/chat-gpt.html</id>
-            <content type="html"><![CDATA[<p>Now that a couple of months have passed since its over hyped launch,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Now that a couple of months have passed since its over hyped launch,
 surely <a href="https://openai.com/blog/chatgpt/">ChatGPT</a> has found some
 use cases where it could be of any actual use. Or is it all fluff? Let's find out.</p>
 
@@ -19230,7 +19246,11 @@ by <a href="https://medium.com/@jessitron">Jessica Kerr</a>, which was then foll
             <link href="https://gnugat.github.io/2016/10/12/mars-rover-locating-moving.html"/>
             <updated>2016-10-12T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/10/12/mars-rover-locating-moving.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -19600,7 +19620,11 @@ don't introduce regressions.</p>
             <link href="https://gnugat.github.io/2016/10/05/mars-rover-locating-geolocation.html"/>
             <updated>2016-10-05T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/10/05/mars-rover-locating-geolocation.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -19863,7 +19887,11 @@ and <code>location</code>, keeping them both separate.</p>
             <link href="https://gnugat.github.io/2016/09/28/mars-rover-locating-refactoring.html"/>
             <updated>2016-09-28T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/09/28/mars-rover-locating-refactoring.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -20186,7 +20214,11 @@ third option and create this new package in the next article.</p>
             <link href="https://gnugat.github.io/2016/09/21/mars-rover-locating-handler.html"/>
             <updated>2016-09-21T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/09/21/mars-rover-locating-handler.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -20402,7 +20434,11 @@ explicit.</p>
             <link href="https://gnugat.github.io/2016/09/14/mars-rover-locating-package.html"/>
             <updated>2016-09-14T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/09/14/mars-rover-locating-package.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -20583,7 +20619,11 @@ from the "read" logic, we've created a new <code>location</code> package.</p>
             <link href="https://gnugat.github.io/2016/09/07/mars-rover-driving-event.html"/>
             <updated>2016-09-07T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/09/07/mars-rover-driving-event.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -20887,7 +20927,11 @@ case: "Requesting the Rover's location".</p>
             <link href="https://gnugat.github.io/2016/08/17/mars-rover-driving-instruction.html"/>
             <updated>2016-08-17T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/08/17/mars-rover-driving-instruction.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -21195,7 +21239,11 @@ allowed us to write more tests to describe all the possible values.</p>
             <link href="https://gnugat.github.io/2016/08/10/mars-rover-driving.html"/>
             <updated>2016-08-10T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/08/10/mars-rover-driving.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It allows us to practice the followings:</p>
 
@@ -21432,7 +21480,11 @@ validation on the input.</p>
             <link href="https://gnugat.github.io/2016/08/03/mars-rover-event-sourcing-code.html"/>
             <updated>2016-08-03T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/08/03/mars-rover-event-sourcing-code.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to the
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to the
 <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -21745,7 +21797,11 @@ rover.</p>
             <link href="https://gnugat.github.io/2016/07/27/mars-rover-event-sourcing-package.html"/>
             <updated>2016-07-27T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/07/27/mars-rover-event-sourcing-package.html</id>
-            <content type="html"><![CDATA[<p>In this series we're building the software of a Mars Rover, according to the
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're building the software of a Mars Rover, according to the
 <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -22040,7 +22096,11 @@ navigation.</p>
             <link href="https://gnugat.github.io/2016/07/20/mars-rover-landing-event.html"/>
             <updated>2016-07-20T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/07/20/mars-rover-landing-event.html</id>
-            <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -22408,7 +22468,11 @@ package and put it in its own <code>event-sourcing</code> one.</p>
             <link href="https://gnugat.github.io/2016/07/13/mars-rover-landing-orientation.html"/>
             <updated>2016-07-13T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/07/13/mars-rover-landing-orientation.html</id>
-            <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -22800,7 +22864,11 @@ it also allows us to have runnable self-checking specifications:</p>
             <link href="https://gnugat.github.io/2016/07/06/mars-rover-landing-coordinates.html"/>
             <updated>2016-07-06T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/07/06/mars-rover-landing-coordinates.html</id>
-            <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -23124,7 +23192,11 @@ classes for us.</p>
             <link href="https://gnugat.github.io/2016/06/29/mars-rover-landing.html"/>
             <updated>2016-06-29T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/06/29/mars-rover-landing.html</id>
-            <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -23537,7 +23609,11 @@ we'll extract <code>x</code> and <code>y</code> coordinates into their own class
             <link href="https://gnugat.github.io/2016/06/22/mars-rover-initialization.html"/>
             <updated>2016-06-22T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/06/22/mars-rover-initialization.html</id>
-            <content type="html"><![CDATA[<p>In this series we're going to build the software of a Mars Rover, according to
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>In this series we're going to build the software of a Mars Rover, according to
 the <a href="/2016/06/15/mars-rover-introduction.html">following specifications</a>.
 It will allow us to practice the followings:</p>
 
@@ -23762,7 +23838,11 @@ allowing us to showcase an example of Event Sourcing and TDD.</p>
             <link href="https://gnugat.github.io/2016/06/15/mars-rover-introduction.html"/>
             <updated>2016-06-15T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/06/15/mars-rover-introduction.html</id>
-            <content type="html"><![CDATA[<p>Welcome to this Mars Rover series where we're going to practice the followings:</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Welcome to this Mars Rover series where we're going to practice the followings:</p>
 
 <ul>
 <li>Monolithic Repositories (MonoRepo)</li>
@@ -26412,8 +26492,7 @@ applications:</p>
             <updated>2016-04-06T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/04/06/ultimate-symfony-cli-example.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Practice makes Better.</p>
 </blockquote>
@@ -26906,8 +26985,7 @@ them with third party libraries</li>
             <updated>2016-03-30T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2016/03/30/ultimate-symfony-web-example.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Practice makes Better.</p>
 </blockquote>
@@ -27638,8 +27716,7 @@ templating engine, such as Twig, from our controller.</p>
             <updated>2016-03-24T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/24/ultimate-symfony-api-example.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Practice makes Better.</p>
 </blockquote>
@@ -28379,8 +28456,7 @@ them with third party libraries</li>
             <updated>2016-03-16T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/16/ultimate-symfony-skeleton.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Start by putting everything in <code>AppBundle</code> until we have a better
   idea of what the project looks like and how to organize it.</p>
@@ -28815,8 +28891,7 @@ by <a href="http://williamdurand.fr/">William Durand</a></li>
             <updated>2016-03-09T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/09/ultimate-symfony-bundle.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Configure services from a third party library in a Bundle.</p>
 </blockquote>
@@ -29269,8 +29344,7 @@ one. It comes with the bare minimum (it follows a "add what you need" philosohpy
             <updated>2016-03-02T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/03/02/ultimate-symfony-console.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: <code>$statusCode = $application-&gt;run($input);</code></p>
 </blockquote>
@@ -29522,8 +29596,7 @@ class SymfonyStyle
             <updated>2016-02-24T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/24/ultimate-symfony-dependency-injection.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: Make Dependency Injection easy by moving class construction in
   configuration files.</p>
@@ -30158,8 +30231,7 @@ so the number of services doesn't impact the performances of the application.</p
             <updated>2016-02-17T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/17/ultimate-symfony-routing.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>:</p>
 
@@ -30426,8 +30498,7 @@ class appDevUrlMatcher extends Symfony\Bundle\FrameworkBundle\Routing\Redirectab
             <updated>2016-02-10T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/10/ultimate-symfony-event-dispatcher.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>:</p>
 
@@ -30859,8 +30930,7 @@ own code "Open for extension, but Close to modification"
             <updated>2016-02-03T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2016/02/03/ultimate-symfony-http-kernel.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
   
   <p><strong>TL;DR</strong>: <code>$response = $httpKernel-&gt;handle($request);</code></p>
 </blockquote>
@@ -31574,6 +31644,8 @@ to extend.</p>
             <updated>2015-12-23T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2015/12/23/symfony-micro-framework.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TD;DR</strong>: <a href="http://symfony.com">Symfony</a> has always been able to be used as a micro
   framework.
   For more "add what you need" micro-framework like spirit, use the <a href="http://github.com/gnugat/symfony-empty-edition">Empty Edition</a>
@@ -33878,7 +33950,11 @@ class SaveNewQuoteTest extends PHPUnit_Framework_TestCase
             <link href="https://gnugat.github.io/2015/09/09/tactician.html"/>
             <updated>2015-09-09T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/09/09/tactician.html</id>
-            <content type="html"><![CDATA[<p>Just like <a href="/2015/08/04/simple-bus.html">SimpleBus</a>,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>Just like <a href="/2015/08/04/simple-bus.html">SimpleBus</a>,
 <a href="https://tactician.thephpleague.com/">Tactician</a> is a lightweight library created by
 <a href="http://rosstuck.com/">Ross Tuck</a> allowing you to use the Command Bus design pattern
 in your applications.</p>
@@ -34231,7 +34307,11 @@ even if, like every principles, it cannot be applied everywhere.</p>
             <link href="https://gnugat.github.io/2015/08/07/diactoros-psr7.html"/>
             <updated>2015-08-07T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/08/07/diactoros-psr7.html</id>
-            <content type="html"><![CDATA[<p><a href="https://github.com/zendframework/zend-diactoros">Zend Diactoros</a> is a lightweight
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="https://github.com/zendframework/zend-diactoros">Zend Diactoros</a> is a lightweight
 library providing implementations for <a href="http://www.php-fig.org/psr/psr-7/">PSR-7 interfaces</a>.</p>
 
 <p>It can be installed using <a href="https://getcomposer.org/download/">Composer</a>:</p>
@@ -34339,7 +34419,11 @@ used in <a href="http://symfony.com/blog/psr-7-support-in-symfony-is-here">Symfo
             <link href="https://gnugat.github.io/2015/08/06/pomm-foundation.html"/>
             <updated>2015-08-06T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/08/06/pomm-foundation.html</id>
-            <content type="html"><![CDATA[<p><a href="http://www.pomm-project.org/">Pomm</a> is an interresting alternative to Doctrine
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="http://www.pomm-project.org/">Pomm</a> is an interresting alternative to Doctrine
 (<a href="http://docs.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/introduction.html">DBAL</a>
 or <a href="http://docs.doctrine-project.org/projects/doctrine-orm/en/latest/tutorials/getting-started.html">ORM</a>), it specializes in one database vendor: <a href="http://www.postgresql.org/docs/9.4/static/intro-whatis.html">PostgreSQL</a>.</p>
 
@@ -34558,7 +34642,11 @@ coupled to any framework and it doesn't require any integration.</p>
             <link href="https://gnugat.github.io/2015/08/04/simple-bus.html"/>
             <updated>2015-08-04T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/08/04/simple-bus.html</id>
-            <content type="html"><![CDATA[<p><a href="http://simplebus.github.io/MessageBus/">Simple Bus</a> is a lightweight library
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="http://simplebus.github.io/MessageBus/">Simple Bus</a> is a lightweight library
 created by <a href="https://twitter.com/matthiasnoback">Matthias Noback</a> allowing you to
 use the Command Bus design pattern in your applications.</p>
 
@@ -35100,7 +35188,11 @@ it to a collaborator you have two choices:</p>
             <link href="https://gnugat.github.io/2015/08/02/sf-differently-part-3-conclusion.html"/>
             <updated>2015-08-02T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/08/02/sf-differently-part-3-conclusion.html</id>
-            <content type="html"><![CDATA[<p>This series isn't really working for me, so I've decided to conclude it prematurely.
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>This series isn't really working for me, so I've decided to conclude it prematurely.
 Have a look at the first ones:</p>
 
 <ol>
@@ -35181,7 +35273,11 @@ called.</p>
             <link href="https://gnugat.github.io/2015/06/10/sf-differently-part-2-bootstrap.html"/>
             <updated>2015-06-10T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/06/10/sf-differently-part-2-bootstrap.html</id>
-            <content type="html"><![CDATA[<p>This is the second article of the <a href="https://symfony.com">Symfony</a> Differently series,
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p>This is the second article of the <a href="https://symfony.com">Symfony</a> Differently series,
 Have a look at the first one: <a href="/2015/06/03/sf-differently-part-1-introduction.html">Introduction</a>.</p>
 
 <p>Our goal in this post is to bootstrap an application to then create a search endpoint for items.
@@ -35594,7 +35690,11 @@ application in the future, we've chosen to stay consistent with the rest.</p>
             <link href="https://gnugat.github.io/2015/06/03/sf-differently-part-1-introduction.html"/>
             <updated>2015-06-03T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/06/03/sf-differently-part-1-introduction.html</id>
-            <content type="html"><![CDATA[<p><a href="https://symfony.com">Symfony</a> is an amazing HTTP framework which powers
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="https://symfony.com">Symfony</a> is an amazing HTTP framework which powers
 <a href="http://labs.octivi.com/handling-1-billion-requests-a-week-with-symfony2/">high traffic websites</a>.
 Performance shouldn't be a concern when first creating a website, because between
 the time it is launched and the time it actually has a high traffic many things
@@ -35737,6 +35837,8 @@ want to read <a href="http://martinfowler.com/bliki/MonolithFirst.html">the foll
             <updated>2015-05-28T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/28/spec-gen-0-3.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> v0.3 inserts a property for each constructor argument.</p>
 </blockquote>
 
@@ -35898,6 +36000,8 @@ probably be about using it for collaborators.</p>
             <updated>2015-05-20T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/20/spec-gen-0-2.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> v0.2 inserts use statements.</p>
 </blockquote>
 
@@ -36090,6 +36194,8 @@ of a new generator: insertion of properties when the method is a constructor.</p
             <updated>2015-05-13T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/13/memio-spec-gen.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/spec-gen">SpecGen</a> is a <a href="http://phpspec.net">phpspec</a>
   extension that improves its code generator. Currently available: type hinted method arguments.</p>
 </blockquote>
@@ -36415,6 +36521,8 @@ generation.</p>
             <updated>2015-05-06T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/05/06/memio.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://memio.github.io/memio">Memio</a> is a PHP code generator library,
   the main repository provides integration with Twig templates, but by using the
   smaller package <code>pretty-printer</code> on its own it is possible to be decoupled from any template engines.</p>
@@ -36606,6 +36714,8 @@ code generator.</p>
             <updated>2015-04-29T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/29/memio-pretty-printer.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="http://github.com/memio/pretty-printer">PrettyPrinter</a> converts a
   <a href="http://github.com/memio/model">Model</a> into its PHP code (returns a string),
   using <a href="http://twig.sensiolabs.org/">Twig templates</a>.</p>
@@ -36796,6 +36906,8 @@ but we can install Memio's TwigTemplateEngine package .</p>
             <updated>2015-04-22T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/22/memio-validator-linter.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Write <a href="http://github.com/memio/validator">constraints</a> to check
   <a href="http://github.com/memio/model">models</a> integrity.
   <a href="http://github.com/memio/linter">Linter</a> constraints (e.g. syntax error) are already available.</p>
@@ -36957,6 +37069,8 @@ are valid. Linter is a set of constraints ready to use, allowing to prevent synt
             <updated>2015-04-15T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/15/memio-models.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Describe code by building <a href="http://github.com/memio/model">models</a>.</p>
 </blockquote>
 
@@ -37116,6 +37230,8 @@ function phpspec_generator($methodName, array $arguments) {
             <updated>2015-04-08T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2015/04/08/introducing-memio-code-generator.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Work in Progress: Memio, a library for PHP code generation.</p>
 </blockquote>
 
@@ -40766,6 +40882,9 @@ private classes) are part of the public API.</p>
             <updated>2014-12-10T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/12/10/keep-it-simple-and-git.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been re-written - see
+  <a href="/2025/08/20/my-git-workflow.html">My Git Workflow</a></p>
+  
   <p><strong>TL;DR</strong>: Branch only from master, merge back when done and immediately deploy.</p>
 </blockquote>
 
@@ -41346,6 +41465,8 @@ questions/comments if you have nay :) .</p>
             <updated>2014-11-15T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/11/15/sf2-quick-functional-tests.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Only check the status and exit code, don't use the given <code>TestCase</code>.</p>
 </blockquote>
 
@@ -41524,6 +41645,8 @@ write functional tests without any effort.</p>
             <updated>2014-11-06T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/11/06/redaktilo-1-3.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: <a href="https://github.com/gnugat/redaktilo">Redaktilo</a> is a library
   which wraps array manipulation to make it feel like using a text editor.</p>
 </blockquote>
@@ -41757,6 +41880,8 @@ maturity point.</p>
             <updated>2014-10-29T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/10/29/sf2-bundle-standalone.html</id>
             <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+  
   <p><strong>TL;DR</strong>: Create an empty application in your bundle to allow people to test
   it (manually or automatically) outside of an actual application.</p>
 </blockquote>
@@ -46595,7 +46720,12 @@ git commit -m 'Installed Symfony2'
             <link href="https://gnugat.github.io/2014/06/04/php-tokenizer.html"/>
             <updated>2014-06-04T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/06/04/php-tokenizer.html</id>
-            <content type="html"><![CDATA[<p>The <a href="http://www.php.net/manual/en/book.tokenizer.php">PHP Tokenizer documentation</a>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Edit</strong>: brought up to date on 2026-12-21: fixed the example's output to match PHP 8.4
+  (<code>T_LNUMBER</code>, indentation in whitespace tokens), and added the <code>PhpToken</code> class from PHP 8.0.</p>
+</blockquote>
+
+<p>The <a href="http://www.php.net/manual/en/book.tokenizer.php">PHP Tokenizer documentation</a>
 looks a bit empty, and you have to try it out by yourself to understand how it
 works.</p>
 
@@ -46674,7 +46804,7 @@ $tokens = token_get_all($code);
     array(T_WHITESPACE, "\n", 6),
     "{",
     // Line 7
-    array(T_WHITESPACE, "\n", 7),
+    array(T_WHITESPACE, "\n    ", 7), // Indentation is part of the whitespace
     // Line 8
     array(T_FOR, "for", 8),
     array(T_WHITESPACE, " ", 8),
@@ -46683,7 +46813,7 @@ $tokens = token_get_all($code);
     array(T_WHITESPACE, " ", 8),
     "=",
     array(T_WHITESPACE, " ", 8),
-    array(T_NUM, "0", 8),
+    array(T_LNUMBER, "0", 8),
     ";",
     array(T_WHITESPACE, " ", 8),
     array(T_ISSET, "isset", 8),
@@ -46699,7 +46829,7 @@ $tokens = token_get_all($code);
     array(T_INC, "++", 8),
     ")",
     ";",
-    array(T_WHITESPACE, "\n\n", 8), // Double new line in one token
+    array(T_WHITESPACE, "\n\n    ", 8), // Double new line in one token
     // Line 10
     array(T_RETURN, "return", 10),
     array(T_WHITESPACE, " ", 10),
@@ -46712,11 +46842,35 @@ $tokens = token_get_all($code);
 
 <p>As you can see some things might seem odd, but once you know it you can start
 manipulating the tokens. You should rely only on constants because their value
-might vary between versions (e.g. <code>T_OPEN_TAG</code> is <code>376</code> in 5.6 and <code>374</code> in
-5.5).</p>
+might vary between versions (e.g. <code>T_OPEN_TAG</code> is <code>376</code> in 5.6, <code>374</code> in
+5.5 and <code>393</code> in 8.4).</p>
 
 <p>If you want to display a readable representation of the token's constant values,
 use <code>token_name($token)</code>.</p>
+
+<h2 id="phptoken">PhpToken</h2>
+
+<p>Since PHP 8.0, <code>PhpToken::tokenize($source)</code> returns the same tokens as objects,
+including the single characters that <code>token_get_all</code> returns as plain strings:</p>
+
+<pre><code class="php">&lt;?php
+foreach (PhpToken::tokenize('&lt;?php echo $a;') as $token) {
+    echo "{$token-&gt;getTokenName()} {$token-&gt;text} {$token-&gt;line}\n";
+}
+</code></pre>
+
+<p>Should produce:</p>
+
+<pre><code>T_OPEN_TAG &lt;?php  1
+T_ECHO echo 1
+T_WHITESPACE   1
+T_VARIABLE $a 1
+; ; 1
+</code></pre>
+
+<p>Each <code>PhpToken</code> has an <code>id</code> (the token constant, or the character's code),
+a <code>text</code>, a <code>line</code> and a <code>pos</code> (its offset in the source),
+as well as methods such as <code>is()</code> and <code>isIgnorable()</code>.</p>
 
 <h2 id="further-resources">Further resources</h2>
 
@@ -46726,6 +46880,7 @@ use <code>token_name($token)</code>.</p>
 <li><a href="http://www.php.net/manual/en/book.tokenizer.php">Tokenizer documentation</a></li>
 <li><a href="http://www.php.net/manual/en/function.token-name.php">token_name documentation</a></li>
 <li><a href="http://www.php.net/manual/en/function.token-get-all.php">token_get_all documentation</a></li>
+<li><a href="https://www.php.net/manual/en/class.phptoken.php">PhpToken documentation</a></li>
 <li><a href="http://www.php.net/manual/en/tokens.php">list of PHP tokens</a></li>
 <li><a href="https://github.com/php/php-src/blob/master/Zend/zend_language_parser.y">PHP grammar rules</a></li>
 <li><a href="http://stackoverflow.com/a/2751170/3437428">How to get the entire function from a file? on Stack Overflow</a></li>
@@ -46743,7 +46898,11 @@ use <code>token_name($token)</code>.</p>
             <link href="https://gnugat.github.io/2014/05/27/redaktilo-0-7.html"/>
             <updated>2014-05-27T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/05/27/redaktilo-0-7.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>Since the announcement of <a href="https://github.com/gnugat/redaktilo">Redaktilo</a> on
 this blog, this silly library has jumped from 164 lines of code in v0.3 to 571
@@ -46926,7 +47085,11 @@ start a discussion here.</p>
             <link href="https://gnugat.github.io/2014/05/21/facade-design-pattern-by-example.html"/>
             <updated>2014-05-21T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/05/21/facade-design-pattern-by-example.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>Sometimes, you just want to hide low level complexity behind a unique interface
 which communicates a high level policy. The Facade design pattern is all about
@@ -47024,7 +47187,11 @@ feedback please feel free to do so on <a href="https://twitter.com/epiloic">Twit
             <link href="https://gnugat.github.io/2014/05/14/open-closed-principle-by-example.html"/>
             <updated>2014-05-14T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/05/14/open-closed-principle-by-example.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This week I've read two articles, which just have been published, on the
 Open/Closed principle:</p>
@@ -47282,7 +47449,11 @@ feedback please feel free to do so on <a href="https://twitter.com/epiloic">Twit
             <link href="https://gnugat.github.io/2014/05/09/redaktilo.html"/>
             <updated>2014-05-09T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/05/09/redaktilo.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>I've been working on a silly library lately:
 <a href="https://github.com/gnugat/redaktilo">Redaktilo</a> (it means editor in esperanto).</p>
@@ -47534,9 +47705,15 @@ to manipulate files, through the editor metaphor:</p>
             <link href="https://gnugat.github.io/2014/04/30/php-generators-and-coroutines.html"/>
             <updated>2014-04-30T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/04/30/php-generators-and-coroutines.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Edit</strong>: brought up to date on 2026-12-21: since PHP 7.0, generators can return a value
+  (retrieved with <code>getReturn()</code>) and delegate to other generators with <code>yield from</code>.
+  Since PHP 8.1, Fibers can also pause and resume a function.</p>
+</blockquote>
 
-<p>In PHP ~5.5, a function containing <code>yield</code> becomes an instance of the
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+
+<p>Since PHP 5.5, a function containing <code>yield</code> becomes an instance of the
 <a href="http://php.net/manual/en/class.generator.php"><code>Generator</code> class</a>, which acts
 like an iterator.</p>
 
@@ -47546,7 +47723,8 @@ current yield to the next one.</p>
 <p>Thanks to the <code>send</code> method, the <code>Generator</code> class acts also as a corroutine:
 you can send the returned value of the <code>yield</code> occurence.</p>
 
-<p>A <code>Generator</code> function cannot return a value.</p>
+<p>Since PHP 7.0, a <code>Generator</code> function can also return a value,
+which can be retrieved with <code>getReturn</code> once the generator has finished.</p>
 
 <h2 id="generator-api">Generator API</h2>
 
@@ -47561,7 +47739,9 @@ you can send the returned value of the <code>yield</code> occurence.</p>
     public function rewind();
 
     public function send($value); // Sends the value to be returned by the current yield, and resumes execution.
-    public function throw(Exception $e); // Replaces the current yield with `throw $e;`
+    public function throw(Throwable $e); // Replaces the current yield with `throw $e;`
+
+    public function getReturn(); // The returned value, once the generator has finished (PHP 7.0).
 }
 </code></pre>
 
@@ -47623,6 +47803,41 @@ foreach ($c as $number) {
 }
 </code></pre>
 
+<h3 id="return-and-delegation-example">Return and delegation example</h3>
+
+<p>Since PHP 7.0, <code>yield from</code> yields all the values of another generator,
+and evaluates to the value that generator returned:</p>
+
+<pre><code class="php">function inner()
+{
+    yield 1;
+    yield 2;
+
+    return 3;
+}
+
+function outer()
+{
+    $returned = yield from inner();
+    yield $returned;
+}
+
+foreach (outer() as $value) {
+    echo $value; // outputs 1, then 2, then 3.
+}
+
+$generator = inner();
+foreach ($generator as $value) {
+}
+echo $generator-&gt;getReturn(); // outputs 3
+</code></pre>
+
+<blockquote>
+  <p><strong>Note</strong>: since PHP 8.1, <a href="https://www.php.net/manual/en/language.fibers.php">Fibers</a>
+  can also pause and resume a function, from anywhere in its call stack,
+  without having to turn it into a generator.</p>
+</blockquote>
+
 <h2 id="links-to-use-cases">Links to use cases</h2>
 
 <p>I've first encountered generators and couritines in Python a long time ago, but
@@ -47658,10 +47873,7 @@ it!</p>
             <updated>2014-04-23T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/04/23/sf2-sessions-introduction.html</id>
             <content type="html"><![CDATA[<blockquote>
-  <p><strong>Reference</strong>: This article is intended to be as complete as possible and is
-  kept up to date.</p>
-  
-  <p><em>Last reviewed</em>: 22/02/2016.</p>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
 </blockquote>
 
 <p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
@@ -48761,7 +48973,11 @@ if you have any feedbacks/questions, be sure to contact me on
             <link href="https://gnugat.github.io/2014/04/02/tests-cheat-sheet.html"/>
             <updated>2014-04-02T00:00:00+01:00</updated>
             <id>https://gnugat.github.io/2014/04/02/tests-cheat-sheet.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article concludes the series on Tests:</p>
 
@@ -48989,7 +49205,11 @@ to you?</p>
             <link href="https://gnugat.github.io/2014/03/26/behat-quick-tour.html"/>
             <updated>2014-03-26T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/03/26/behat-quick-tour.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
 them:</p>
@@ -49369,7 +49589,11 @@ help you on story BDD:</p>
             <link href="https://gnugat.github.io/2014/03/11/phpspec-quick-tour.html"/>
             <updated>2014-03-11T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/03/11/phpspec-quick-tour.html</id>
-            <content type="html"><![CDATA[<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated.</p>
+</blockquote>
+
+<p><a href="#conclusion">TL;DR: jump to the conclusion</a>.</p>
 
 <p>This article is part of a series on Tests in general and on how to practice
 them:</p>
@@ -49760,7 +49984,12 @@ misconceptions. If you're part of the sceptics,
             <link href="https://gnugat.github.io/2014/02/12/tests-tools-overview.html"/>
             <updated>2014-02-12T00:00:00+00:00</updated>
             <id>https://gnugat.github.io/2014/02/12/tests-tools-overview.html</id>
-            <content type="html"><![CDATA[<p>This article is part of a series on Tests in general and on how to practice
+            <content type="html"><![CDATA[<blockquote>
+  <p><strong>Deprecated</strong>: This article has been deprecated, see
+  <a href="/2025/07/31/phpunit-best-practices.html">PHPUnit Best Practices (Ultimate Guide)</a></p>
+</blockquote>
+
+<p>This article is part of a series on Tests in general and on how to practice
 them:</p>
 
 <ol>
