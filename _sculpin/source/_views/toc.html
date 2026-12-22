@@ -2,6 +2,7 @@
     <aside class="three columns">
         <details class="toc">
             <summary>Contents</summary>
+            <a class="toc-title" href="#top" title="{{ page.title }}">{{ page.title }}</a>
             <nav>{{ page.blocks.content|toc }}</nav>
         </details>
     </aside>
@@ -20,9 +21,6 @@
         syncOpen();
         wide.addEventListener('change', syncOpen);
         toc.addEventListener('click', function (event) {
-            if (wide.matches && 'SUMMARY' === event.target.tagName) {
-                event.preventDefault();
-            }
             if (!wide.matches && 'A' === event.target.tagName) {
                 toc.open = false;
             }

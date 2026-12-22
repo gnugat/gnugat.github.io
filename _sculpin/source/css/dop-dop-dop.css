@@ -553,6 +553,11 @@ blockquote {
     color: var(--mauve);
 }
 
+/* Article title linking to "#top" (browsers scroll to the top without an element with that id) */
+.toc-title {
+    display: none;
+}
+
 /* Stack the TOC above the article, until there's room for a sidebar */
 @media (max-width: 1299px) {
     .toc-row > .columns {
@@ -578,14 +583,17 @@ blockquote {
         padding-left: 1rem;
     }
 
+    /* The sidebar is always open: replace the "Contents" toggle with the article title, cut when too long */
     .toc summary {
-        cursor: default;
-        list-style: none;
-        text-transform: uppercase;
-        letter-spacing: 2px;
+        display: none;
     }
 
-    .toc summary::-webkit-details-marker {
-        display: none;
+    .toc .toc-title {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-weight: 600;
+        color: var(--subtext1);
     }
 }
