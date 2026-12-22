@@ -167,14 +167,69 @@ article > header .sub-title {
   );
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .avatar {
-        transition: transform 0.3s ease;
-    }
+/* Swap to another picture on hover (the hidden one is still downloaded with the page) */
+.avatar .avatar-hover,
+.avatar:hover .avatar-default {
+    display: none;
+}
 
-    .avatar:hover {
-        transform: scale(1.05) rotate(-3deg);
-    }
+.avatar:hover .avatar-hover {
+    display: block;
+}
+
+/* Double rainbow on hover: a second ring, with the colours reversed like a real secondary rainbow */
+.avatar {
+    isolation: isolate;
+}
+
+.avatar::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    display: none;
+    border-radius: 50%;
+    background-image: conic-gradient(
+      var(--red),
+      var(--mauve),
+      var(--sapphire),
+      var(--green),
+      var(--yellow),
+      var(--peach),
+      var(--red)
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+}
+
+.avatar:hover::before {
+    display: block;
+}
+
+/* Second unicorn horn on hover, mirroring the first one at eleven o'clock */
+.avatar-horn-left {
+    position: absolute;
+    left: -44px;
+    top: 8px;
+    width: 72px;
+    height: 18px;
+    display: none;
+    transform-origin: right center;
+    transform: rotate(22deg);
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    background-image: linear-gradient(
+      270deg,
+      var(--red),
+      var(--peach),
+      var(--yellow),
+      var(--green),
+      var(--sapphire),
+      var(--mauve)
+    );
+}
+
+.avatar:hover .avatar-horn-left {
+    display: block;
 }
 
 /* Buttons */
