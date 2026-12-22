@@ -129,15 +129,17 @@ article > header .sub-title {
 }
 
 /*
- * Easter egg on hover: another picture, a double rainbow and a second horn.
+ * Easter egg on hover, or keyboard focus: another picture, a double rainbow and a second horn.
  * The hidden picture is still downloaded with the page.
  */
 .avatar .avatar-hover,
-.avatar:hover .avatar-default {
+.avatar:hover .avatar-default,
+.avatar:focus-visible .avatar-default {
     display: none;
 }
 
-.avatar:hover .avatar-hover {
+.avatar:hover .avatar-hover,
+.avatar:focus-visible .avatar-hover {
     display: block;
 }
 
@@ -162,7 +164,8 @@ article > header .sub-title {
     mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
 }
 
-.avatar:hover::before {
+.avatar:hover::before,
+.avatar:focus-visible::before {
     display: block;
 }
 
@@ -188,7 +191,8 @@ article > header .sub-title {
     );
 }
 
-.avatar:hover .avatar-horn-left {
+.avatar:hover .avatar-horn-left,
+.avatar:focus-visible .avatar-horn-left {
     display: block;
 }
 
