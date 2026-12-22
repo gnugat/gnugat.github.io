@@ -12,7 +12,6 @@
 <script type="text/javascript">
     (function () {
         var toc = document.querySelector('.toc');
-        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
         var links = toc.querySelectorAll('nav a');
 
         // Sidebar on wide screens (always open), collapsible block otherwise
@@ -29,23 +28,40 @@
             }
         });
 
-        // Highlight the section currently being read
+        // Highlight the section currently being read.
+        // Each link finds its own heading, so headings missing from the TOC don't shift the highlight.
+        var sections = [];
+        links.forEach(function (link) {
+            var heading = document.getElementById(link.getAttribute('href').slice(1));
+            if (null !== heading) {
+                sections.push({link: link, heading: heading});
+            }
+        });
         var current = null;
         var highlight = function () {
             var active = null;
-            headings.forEach(function (heading, index) {
-                if (heading.getBoundingClientRect().top < 100) {
-                    active = links[index];
+            // 100px: below the 2rem scroll-margin-top of headings, so the link that was clicked gets highlighted
+            sections.forEach(function (section) {
+                if (section.heading.getBoundingClientRect().top < 100) {
+                    active = section.link;
                 }
             });
+            // Short last sections never reach the top: highlight the last one once the page can't scroll further
+            var atBottom = window.scrollY > 0
+                && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+            if (atBottom && sections.length > 0) {
+                active = sections[sections.length - 1].link;
+            }
             if (active === current) {
                 return;
             }
             if (null !== current) {
                 current.classList.remove('active');
+                current.removeAttribute('aria-current');
             }
             if (null !== active) {
                 active.classList.add('active');
+                active.setAttribute('aria-current', 'location');
             }
             current = active;
         };
