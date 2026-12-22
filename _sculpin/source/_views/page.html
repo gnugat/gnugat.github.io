@@ -1,7 +1,5 @@
 {% extends "default" %}
 
-{% block body_class %}{% if page.toc %}toc-layout{% endif %}{% endblock %}
-
 {% block content_wrapper %}
     {% if not page.toc %}
         {{ page.blocks.content|raw }}

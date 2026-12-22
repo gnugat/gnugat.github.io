@@ -164,9 +164,6 @@ input[type="button"].button-reference:focus {
 }
 
 @media (min-width: 1300px) {
-  .toc-layout .container {
-    width: 90%;
-    max-width: 1240px; }
   .toc-row > aside {
     position: sticky;
     top: 2rem;
