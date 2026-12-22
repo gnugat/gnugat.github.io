@@ -28,10 +28,10 @@
     
     <link rel="stylesheet" href="https://gnugat.github.io/css/normalize.css">
     <link rel="stylesheet" href="https://gnugat.github.io/css/skeleton.css">
-    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
     <link rel="stylesheet" href="https://gnugat.github.io/css/catppuccin-macchiato.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
 </head>
-<body class="toc-layout">
+<body class="">
     <div class="container">
         <header class="title">
             <div class="title-banner">
@@ -40,7 +40,9 @@
                     <span class="sub-title">Technical Blog</span>
                 </h1>
                 <a class="avatar" href="https://gnugat.github.io/about">
-                    <img src="https://gnugat.github.io/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
+                    <img class="avatar-default" src="https://gnugat.github.io/images/profile.jpg" alt="About me: Loïc frowning at Lehvak Va" width="160" height="160">
+                    <img class="avatar-hover" src="https://gnugat.github.io/images/profile-hover.jpg" alt="About me: Loïc surprised at a Kongu" width="160" height="160">
+                    <span class="avatar-horn-left"></span>
                 </a>
             </div>
 
@@ -70,6 +72,7 @@
     <aside class="three columns">
         <details class="toc">
             <summary>Contents</summary>
+            <a class="toc-title" href="#top" title="Blazingly PHPast Symfony 8.1">Blazingly PHPast Symfony 8.1</a>
             <nav><ul><li><a href="#the-rules">The rules</a></li><li><a href="#defaults">Defaults (p0)</a><ul><li><a href="#controller">Controller</a></li><li><a href="#vo-and-validation">VO and Validation</a></li><li><a href="#doctrine-entity-and-serializer">Doctrine Entity and Serializer</a></li><li><a href="#doctrine-repository">Doctrine Repository</a></li><li><a href="#firewall-config">Firewall config</a></li><li><a href="#doctrine-config">Doctrine config</a></li><li><a href="#sqlite-dbal-middleware">SQLite DBAL Middleware</a></li><li><a href="#caddyfile">Caddyfile</a></li></ul></li><li><a href="#benchmarking">Benchmarking</a><ul><li><a href="#results-p0">p0 results</a></li></ul></li><li><a href="#tuned-config">Tuned Config (p1-p3)</a><ul><li><a href="#results-p3">p3 results</a></li></ul></li><li><a href="#read-model">Read Model (p4)</a><ul><li><a href="#results-p4">p4 results</a></li></ul></li><li><a href="#jsonstreamer">JsonStreamer (p5)</a><ul><li><a href="#results-p5">p5 results</a></li></ul></li><li><a href="#plain-sql-reads">Plain SQL Reads (p6)</a><ul><li><a href="#results-p6">p6 results</a></li></ul></li><li><a href="#persistent-connection">Persistent Connection (p7)</a><ul><li><a href="#results-p7">p7 results</a></li></ul></li><li><a href="#dbal-instead-of-orm">DBAL instead of ORM (p8-p9)</a><ul><li><a href="#plain-sql-writes">Plain SQL Writes (p8)</a></li><li><a href="#results-p8">p8 results</a></li><li><a href="#no-orm">No ORM (p9)</a></li><li><a href="#results-p9">p9 results</a></li></ul></li><li><a href="#extract-till-you-drop">Extract Till You Drop (p10-p12)</a><ul><li><a href="#no-serializer-no-validator">No Serializer, No Validator (p10)</a></li><li><a href="#results-p10">p10 results</a></li><li><a href="#reused-prepared-statements">Reused Prepared Statements (p11)</a></li><li><a href="#results-p11">p11 results</a></li><li><a href="#sqlite-writes-the-json">SQLite Writes the JSON (p12)</a></li><li><a href="#results-p12">p12 results</a></li></ul></li><li><a href="#experiments">Experiments</a><ul><li><a href="#memory-leaks">Memory Leaks</a></li></ul></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
         </details>
     </aside>
@@ -3811,7 +3814,6 @@ Dependency Injection, Security are all things to keep.</p>
 <script type="text/javascript">
     (function () {
         var toc = document.querySelector('.toc');
-        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
         var links = toc.querySelectorAll('nav a');
 
         // Sidebar on wide screens (always open), collapsible block otherwise
@@ -3820,31 +3822,45 @@ Dependency Injection, Security are all things to keep.</p>
         syncOpen();
         wide.addEventListener('change', syncOpen);
         toc.addEventListener('click', function (event) {
-            if (wide.matches && 'SUMMARY' === event.target.tagName) {
-                event.preventDefault();
-            }
             if (!wide.matches && 'A' === event.target.tagName) {
                 toc.open = false;
             }
         });
 
-        // Highlight the section currently being read
+        // Highlight the section currently being read.
+        // Each link finds its own heading, so headings missing from the TOC don't shift the highlight.
+        var sections = [];
+        links.forEach(function (link) {
+            var heading = document.getElementById(link.getAttribute('href').slice(1));
+            if (null !== heading) {
+                sections.push({link: link, heading: heading});
+            }
+        });
         var current = null;
         var highlight = function () {
             var active = null;
-            headings.forEach(function (heading, index) {
-                if (heading.getBoundingClientRect().top < 100) {
-                    active = links[index];
+            // 100px: below the 2rem scroll-margin-top of headings, so the link that was clicked gets highlighted
+            sections.forEach(function (section) {
+                if (section.heading.getBoundingClientRect().top < 100) {
+                    active = section.link;
                 }
             });
+            // Short last sections never reach the top: highlight the last one once the page can't scroll further
+            var atBottom = window.scrollY > 0
+                && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+            if (atBottom && sections.length > 0) {
+                active = sections[sections.length - 1].link;
+            }
             if (active === current) {
                 return;
             }
             if (null !== current) {
                 current.classList.remove('active');
+                current.removeAttribute('aria-current');
             }
             if (null !== active) {
                 active.classList.add('active');
+                active.setAttribute('aria-current', 'location');
             }
             current = active;
         };

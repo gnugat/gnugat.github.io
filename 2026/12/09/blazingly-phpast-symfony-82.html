@@ -28,10 +28,10 @@
     
     <link rel="stylesheet" href="https://gnugat.github.io/css/normalize.css">
     <link rel="stylesheet" href="https://gnugat.github.io/css/skeleton.css">
-    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
     <link rel="stylesheet" href="https://gnugat.github.io/css/catppuccin-macchiato.css">
+    <link rel="stylesheet" href="https://gnugat.github.io/css/dop-dop-dop.css">
 </head>
-<body class="toc-layout">
+<body class="">
     <div class="container">
         <header class="title">
             <div class="title-banner">
@@ -40,7 +40,9 @@
                     <span class="sub-title">Technical Blog</span>
                 </h1>
                 <a class="avatar" href="https://gnugat.github.io/about">
-                    <img src="https://gnugat.github.io/images/profile.jpg" alt="Loïc Faugeron" width="160" height="160">
+                    <img class="avatar-default" src="https://gnugat.github.io/images/profile.jpg" alt="About me: Loïc frowning at Lehvak Va" width="160" height="160">
+                    <img class="avatar-hover" src="https://gnugat.github.io/images/profile-hover.jpg" alt="About me: Loïc surprised at a Kongu" width="160" height="160">
+                    <span class="avatar-horn-left"></span>
                 </a>
             </div>
 
@@ -70,6 +72,7 @@
     <aside class="three columns">
         <details class="toc">
             <summary>Contents</summary>
+            <a class="toc-title" href="#top" title="Blazingly PHPast Symfony 8.2">Blazingly PHPast Symfony 8.2</a>
             <nav><ul><li><a href="#classic-mode">Classic Mode</a><ul><li><a href="#booting-the-kernel">Booting the Kernel</a></li><li><a href="#frameworkbundle-split">FrameworkBundle Split</a></li><li><a href="#resolving-env-vars">Resolving ENVVARs</a></li><li><a href="#compiled-eventdispatcher">Compiled EventDispatcher</a></li></ul></li><li><a href="#worker-mode">Worker Mode</a><ul><li><a href="#garbage-collection-in-the-runner">Garbage Collection in the Runner</a></li><li><a href="#matched-route-log">Matched Route Log</a></li><li><a href="#error-handler-loggers">ErrorHandler Loggers</a></li><li><a href="#controller-attributes">Controller Attributes</a></li><li><a href="#request-bags">Request Bags</a></li></ul></li><li><a href="#results">Results</a></li><li><a href="#serializer">What About the Serializer?</a></li><li><a href="#conclusion">Conclusion</a></li></ul></nav>
         </details>
     </aside>
@@ -1405,7 +1408,6 @@ that's now the biggest single cost of rebuilding the kernel on every request</li
 <script type="text/javascript">
     (function () {
         var toc = document.querySelector('.toc');
-        var headings = document.querySelectorAll('.post-content h2[id], .post-content h3[id]');
         var links = toc.querySelectorAll('nav a');
 
         // Sidebar on wide screens (always open), collapsible block otherwise
@@ -1414,31 +1416,45 @@ that's now the biggest single cost of rebuilding the kernel on every request</li
         syncOpen();
         wide.addEventListener('change', syncOpen);
         toc.addEventListener('click', function (event) {
-            if (wide.matches && 'SUMMARY' === event.target.tagName) {
-                event.preventDefault();
-            }
             if (!wide.matches && 'A' === event.target.tagName) {
                 toc.open = false;
             }
         });
 
-        // Highlight the section currently being read
+        // Highlight the section currently being read.
+        // Each link finds its own heading, so headings missing from the TOC don't shift the highlight.
+        var sections = [];
+        links.forEach(function (link) {
+            var heading = document.getElementById(link.getAttribute('href').slice(1));
+            if (null !== heading) {
+                sections.push({link: link, heading: heading});
+            }
+        });
         var current = null;
         var highlight = function () {
             var active = null;
-            headings.forEach(function (heading, index) {
-                if (heading.getBoundingClientRect().top < 100) {
-                    active = links[index];
+            // 100px: below the 2rem scroll-margin-top of headings, so the link that was clicked gets highlighted
+            sections.forEach(function (section) {
+                if (section.heading.getBoundingClientRect().top < 100) {
+                    active = section.link;
                 }
             });
+            // Short last sections never reach the top: highlight the last one once the page can't scroll further
+            var atBottom = window.scrollY > 0
+                && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+            if (atBottom && sections.length > 0) {
+                active = sections[sections.length - 1].link;
+            }
             if (active === current) {
                 return;
             }
             if (null !== current) {
                 current.classList.remove('active');
+                current.removeAttribute('aria-current');
             }
             if (null !== active) {
                 active.classList.add('active');
+                active.setAttribute('aria-current', 'location');
             }
             current = active;
         };
