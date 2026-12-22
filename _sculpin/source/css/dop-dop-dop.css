@@ -289,7 +289,7 @@ button.button-deprecated,
 input[type="submit"].button-deprecated,
 input[type="reset"].button-deprecated,
 input[type="button"].button-deprecated {
-  color: var(--text);
+  color: var(--base);
   background-color: var(--red);
   border-color: var(--maroon);
 }
@@ -304,7 +304,7 @@ button.button-deprecated:focus,
 input[type="submit"].button-deprecated:focus,
 input[type="reset"].button-deprecated:focus,
 input[type="button"].button-deprecated:focus {
-  color: var(--text);
+  color: var(--base);
   background-color: var(--maroon);
   border-color: var(--red);
 }
@@ -516,7 +516,7 @@ code.hljs {
 }
 
 .hljs-comment {
-  color: var(--overlay0);
+  color: var(--subtext0);
   font-style: italic;
 }
 
